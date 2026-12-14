@@ -33,7 +33,7 @@ load_dotenv()
 
 app = Flask(__name__)
 # Mantemos a secret_key lendo do ambiente
-app.secret_key = os.environ.get('SECRET_KEY', 'npg_UH5jR8xKJMSQ')
+app.secret_key = os.environ.get('SECRET_KEY', 'trocar-por-chave-forte-em-producao')
 
 # ==============================================================================
 # --- NOVO BLOCO DE BANCO DE DADOS (Substitua as linhas antigas por este) ---
