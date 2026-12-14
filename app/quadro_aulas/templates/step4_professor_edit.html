@@ -1,0 +1,545 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .select2-container--default .select2-selection--single { 
+        background-color: #f9fafb !important; 
+        border: 1px solid #d1d5db !important; 
+        height: 42px !important; 
+        border-radius: 0.5rem !important;
+        display: flex; 
+        align-items: center; 
+    }
+    .dark .select2-container--default .select2-selection--single {
+        background-color: #111827 !important; 
+        border-color: #374151 !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered { 
+        color: #111827 !important; 
+        line-height: normal !important; 
+        padding-left: 0.75rem !important;
+    }
+    .dark .select2-container--default .select2-selection--single .select2-selection__rendered { 
+        color: #f3f4f6 !important; 
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px !important;
+    }
+    .select2-dropdown { 
+        background-color: #ffffff !important; 
+        border: 1px solid #d1d5db !important; 
+        border-radius: 0.5rem !important;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
+    }
+    .dark .select2-dropdown { 
+        background-color: #1f2937 !important; 
+        border-color: #374151 !important; 
+    }
+    .select2-results__option { 
+        color: #111827 !important; 
+        padding: 8px 12px !important;
+    }
+    .dark .select2-results__option { 
+        color: #f3f4f6 !important; 
+    }
+    .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable { 
+        background-color: #3b82f6 !important; 
+        color: white !important; 
+    }
+    .dark .select2-search--dropdown .select2-search__field { 
+        background-color: #111827 !important; 
+        color: #f3f4f6 !important; 
+        border: 1px solid #4b5563 !important; 
+        border-radius: 0.375rem !important;
+    }
+</style>
+
+<div class="w-full max-w-7xl mx-auto py-6 space-y-6">
+
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
+        <div>
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white flex items-center m-0">
+                <i class="fas fa-id-card-clip text-blue-600 dark:text-cyan-500 mr-3"></i> {{ prof.nome }}
+            </h2>
+            <div class="mt-3 inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-900/30 dark:text-cyan-400 dark:border-blue-800/50 shadow-sm">
+                {{ prof.status_texto }} ({{ prof.ch_distribuida }}h / {{ prof.ch_alvo }}h)
+            </div>
+        </div>
+        <a href="{{ url_for('quadro_aulas.step4') }}" class="inline-flex items-center justify-center px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-800 dark:text-white text-sm font-semibold rounded-xl border border-gray-300 dark:border-gray-600 transition-colors shadow-sm">
+            <i class="fas fa-arrow-left mr-2"></i> Voltar
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="space-y-2 mb-4">
+        {% for category, message in messages %}
+          {% set alert_classes = 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-900/50 dark:text-blue-300 dark:border-blue-800' %}
+          {% if category == 'success' %}
+            {% set alert_classes = 'bg-green-100 text-green-800 border-green-300 dark:bg-green-900/50 dark:text-green-300 dark:border-green-800' %}
+          {% elif category == 'danger' or category == 'error' %}
+            {% set alert_classes = 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900/50 dark:text-red-300 dark:border-red-800' %}
+          {% elif category == 'warning' %}
+            {% set alert_classes = 'bg-yellow-100 text-yellow-800 border-yellow-300 dark:bg-yellow-900/50 dark:text-yellow-300 dark:border-yellow-800' %}
+          {% endif %}
+          <div class="px-4 py-3 rounded-lg border {{ alert_classes }} relative" role="alert">
+            <span class="block sm:inline font-medium">{{ message }}</span>
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 overflow-hidden transition-colors">
+        <div class="px-6 py-4 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+            <h5 class="m-0 text-lg font-bold text-gray-800 dark:text-white flex items-center">
+                <i class="fas fa-info-circle text-blue-500 mr-2"></i> 1. Identificação e Contatos Oficiais
+            </h5>
+        </div>
+        <div class="p-6 space-y-6">
+            
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <div class="col-span-1 md:col-span-5">
+                    <span class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Escola</span>
+                    <div class="text-base font-medium text-gray-900 dark:text-white">{{ escola or '---' }}</div>
+                </div>
+                <div class="col-span-1 md:col-span-3">
+                    <span class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">UTE</span>
+                    <div class="text-base font-medium text-gray-900 dark:text-white">{{ prof.ute or '---' }}</div>
+                </div>
+                <div class="col-span-1 md:col-span-4">
+                    <span class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Matrícula</span>
+                    <div class="text-base font-medium text-blue-600 dark:text-cyan-400">{{ prof.matricula or '---' }}</div>
+                </div>
+            </div>
+            
+            <form method="POST" action="" class="space-y-6">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                        Formação Acadêmica Completa
+                        {% if prof.origem == 'SIAGE' %}
+                            <span class="inline-flex items-center ml-2 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-cyan-400">
+                                <i class="fas fa-lock mr-1"></i> Oficial SIAGE
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center ml-2 px-2 py-0.5 rounded text-[10px] font-bold bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-400">
+                                <i class="fas fa-edit mr-1"></i> Inserção Manual
+                            </span>
+                        {% endif %}
+                    </label>
+                    {% if prof.origem == 'SIAGE' %}
+                        <div class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-blue-600 dark:text-cyan-400 font-medium">
+                            {{ prof.formacao_superior or prof.formacao_completa or prof.formacao or 'Dados não encontrados no SIAGE' }}
+                        </div>
+                    {% else %}
+                        <input type="text" name="formacao" class="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors" value="{{ prof.formacao_superior or prof.formacao_completa or prof.formacao or '' }}" placeholder="Ex: LICENCIATURA - História formação de professor..." required>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-2">
+                        <i class="fas fa-comment-dots mr-1"></i> Observação 2 (Justificativa de Carga Horária / Incongruências)
+                    </label>
+                    <input type="text" name="observacao_2" class="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 outline-none transition-colors" value="{{ prof.observacao_2 or '' }}" placeholder="Ex: Dá 16h nesta escola e completa 4h na ECI Padre Hildon Bandeira.">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
+                    
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-2 truncate" title="{{ prof.anexo_nome or '' }}">Anexo de Formação</label>
+                        {% if prof.anexo_caminho %}
+                            <a href="{{ url_for('quadro_aulas.baixar_pdf_professor', url='https://api.escola.see.pb.gov.br/' ~ prof.anexo_caminho) }}" class="flex justify-center items-center px-3 py-2 border border-green-500 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg text-sm font-semibold transition-colors w-full" title="{{ prof.anexo_nome or '' }}">
+                                <i class="fas fa-download mr-2"></i> Baixar
+                            </a>
+                        {% elif prof.anexo %}
+                            <a href="{{ url_for('quadro_aulas.baixar_pdf_professor', url=prof.anexo) }}" class="flex justify-center items-center px-3 py-2 border border-red-500 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-sm font-semibold transition-colors w-full">
+                                <i class="fas fa-download mr-2"></i> Baixar
+                            </a>
+                        {% else %}
+                            <button type="button" class="flex justify-center items-center px-3 py-2 border border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500 rounded-lg text-sm font-semibold w-full cursor-not-allowed" disabled>
+                                <i class="fas fa-times mr-2"></i> Sem Anexo
+                            </button>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="lg:col-span-3">
+                        <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-2">E-mail do Professor</label>
+                        <input type="email" name="email" class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none" value="{{ prof.email or '' }}" placeholder="professor@escola.pb.gov.br">
+                    </div>
+                    
+                    <div class="lg:col-span-3">
+                        <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-2">Telefone / Whatsapp</label>
+                        <input type="text" name="contato" class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none" value="{{ prof.contato or '' }}" placeholder="(83) 99999-9999">
+                    </div>
+                    
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-bold text-amber-600 dark:text-amber-400 uppercase mb-2" title="Corrija se o SIAGE errou">Meta (CH Base)</label>
+                        <input type="number" name="ch_concurso" class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-amber-400 dark:border-amber-600 rounded-lg text-sm text-center font-bold text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 outline-none" value="{{ prof.ch_concurso or '' }}" placeholder="Ex: 30">
+                    </div>
+                    
+                    <div class="lg:col-span-2">
+                        <button type="submit" class="w-full flex justify-center items-center px-4 py-2 bg-green-600 hover:bg-green-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-bold rounded-lg shadow-sm transition-colors text-sm">
+                            <i class="fas fa-save mr-2"></i> Salvar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="quadro-aulas" class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 overflow-hidden transition-colors">
+        
+        <div class="px-6 py-4 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+            <h5 class="m-0 text-lg font-bold text-gray-800 dark:text-white flex items-center">
+                <i class="fas fa-chalkboard text-blue-500 mr-2"></i> 2. Quadro de Aulas do Professor
+            </h5>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                Concurso: {{ prof.ch_concurso }}h | Meta em Sala: {{ prof.ch_alvo }}h | Distribuído: {{ prof.ch_distribuida }}h
+            </span>
+        </div>
+
+        <div class="p-6">
+            <form id="form-add-aula" method="POST" action="{{ url_for('quadro_aulas.adicionar_aula', curso_id=id_url) }}">
+                <input type="hidden" name="matricula_professor" value="{{ prof.matricula or '' }}">
+                
+                <div class="overflow-x-auto overflow-y-visible mb-8 pb-4">
+                    <table class="w-full text-left border-collapse min-w-[850px]">
+                        <thead class="bg-gray-100 dark:bg-gray-900/50 text-gray-600 dark:text-gray-400 text-xs uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">
+                            <tr>
+                                <th class="p-3 font-bold w-[15%] text-center">Turno</th>
+                                <th class="p-3 font-bold w-[20%] text-center">Ano / Série</th>
+                                <th class="p-3 font-bold w-[15%] text-center">Turma(s)</th>
+                                <th class="p-3 font-bold w-[30%] text-center">Disciplina / Ambiente</th>
+                                <th class="p-3 font-bold w-[10%] text-center">C.H. Semanal</th>
+                                <th class="p-3 font-bold w-[10%] text-center">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            <tr>
+                                <td class="p-2 align-top">
+                                    <select id="select-turno" name="turno" class="w-full px-2 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white outline-none ignorar-select2" required>
+                                        <option value="" selected disabled>Turno...</option>
+                                    </select>
+                                </td>
+                                
+                                <td class="p-2 align-top">
+                                    <select id="select-serie" name="serie" class="w-full px-2 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white outline-none disabled:opacity-50 ignorar-select2" disabled>
+                                        <option value="" selected>Série...</option>
+                                    </select>
+                                </td>
+
+                                <td class="p-2 align-top relative">
+                                    <div class="relative w-full">
+                                        <button type="button" class="w-full flex justify-between items-center px-3 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white disabled:opacity-50 outline-none" id="btn-letras" disabled>
+                                            <span id="texto-letras" class="truncate">Letras...</span>
+                                            <i class="fas fa-chevron-down text-[10px] ml-1 text-gray-400"></i>
+                                        </button>
+                                        
+                                        <div id="dropdown-letras" class="absolute z-50 hidden mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg rounded-lg max-h-48 overflow-y-auto">
+                                            <ul id="lista-letras" class="py-1">
+                                                </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="container-inputs-turmas"></div>
+                                </td>
+
+                                <td class="p-2 align-top">
+                                    <select id="select-disciplina" name="disciplina" class="w-full" required>
+                                        <option value="" selected disabled>Selecione...</option>
+                                        <optgroup label="Disciplinas Regulares">
+                                            <option value="Língua Portuguesa">Língua Portuguesa</option>
+                                            <option value="Matemática">Matemática</option>
+                                            <option value="Ciências">Ciências</option>
+                                            <option value="Física">Física</option>
+                                            <option value="Química">Química</option>
+                                            <option value="Biologia">Biologia</option>
+                                            <option value="História">História</option>
+                                            <option value="Geografia">Geografia</option>
+                                            <option value="Arte">Arte</option>
+                                            <option value="Educação Física">Educação Física</option>
+                                            <option value="Ensino Religioso">Ensino Religioso</option>
+                                        </optgroup>
+                                        <optgroup label="Itinerários do Novo Ensino Médio">
+                                            <option value="Linguagens e suas Tecnologias">Linguagens e suas Tecnologias</option>
+                                            <option value="Matemática e suas Tecnologias">Matemática e suas Tecnologias</option>
+                                            <option value="Ciências da Natureza e suas Tecnologias">Ciências da Natureza e suas Tecnologias</option>
+                                            <option value="Ciências Humanas e Sociais Aplicadas">Ciências Humanas e Sociais Aplicadas</option>
+                                        </optgroup>
+                                        <optgroup label="Ambientes e Apoio (Soma CH)">
+                                            <option value="Biblioteca / Sala de Leitura">Biblioteca / Sala de Leitura</option>
+                                            <option value="Laboratório de Informática">Laboratório de Informática</option>
+                                            <option value="Laboratório de Ciências">Laboratório de Ciências</option>
+                                            <option value="Laboratório de Matemática">Laboratório de Matemática</option>
+                                            <option value="AEE / Sala de Recursos">AEE / Sala de Recursos</option>
+                                        </optgroup>
+                                        <option value="Outras">Outras (Digitar)</option>
+                                    </select>
+                                    
+                                    <div id="div-outra" style="display: none;" class="mt-2">
+                                        <input type="text" id="input-outra" name="disciplina_outra" class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500" placeholder="Qual disciplina/ambiente?">
+                                    </div>
+                                </td>
+
+                                <td class="p-2 align-top">
+                                    <input type="number" name="ch_semanal" class="w-full px-2 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-center font-bold text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ex: 4" min="1" required>
+                                </td>
+
+                                <td class="p-2 align-top text-center">
+                                    <button type="submit" class="w-full flex justify-center items-center px-3 py-2 bg-blue-50 dark:bg-cyan-900/30 text-blue-600 dark:text-cyan-400 border border-blue-200 dark:border-cyan-800/50 hover:bg-blue-100 dark:hover:bg-cyan-900/50 rounded-lg transition-colors" title="Adicionar Aula">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+
+            <hr class="border-gray-200 dark:border-gray-700 my-6">
+
+            <h6 class="text-gray-600 dark:text-gray-400 font-bold text-sm mb-4 uppercase tracking-wider">
+                <i class="fas fa-list-ul mr-2"></i>Aulas e Ambientes já atribuídos:
+            </h6>
+
+            <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50 dark:bg-gray-900/50 text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">
+                        <tr>
+                            <th class="p-3 font-bold w-[15%] text-center">Turno</th>
+                            <th class="p-3 font-bold w-[20%] text-center">Ano / Série</th>
+                            <th class="p-3 font-bold w-[15%] text-center">Turma(s)</th>
+                            <th class="p-3 font-bold w-[30%] text-center">Disciplina / Ambiente</th>
+                            <th class="p-3 font-bold w-[10%] text-center">C.H.</th>
+                            <th class="p-3 font-bold w-[10%] text-center">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800/30">
+                        {% for aula in aulas %}
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                            <td class="p-3 text-center text-sm text-gray-800 dark:text-gray-300">{{ aula.turno }}</td>
+                            <td class="p-3 text-center text-sm text-gray-800 dark:text-gray-300">{{ aula.ano_serie }}</td>
+                            <td class="p-3 text-center text-sm font-bold text-blue-600 dark:text-cyan-400">{{ aula.turma_letra }}</td>
+                            <td class="p-3 text-center text-sm text-gray-800 dark:text-gray-300">{{ aula.disciplina }}</td>
+                            <td class="p-3 text-center text-base font-bold text-gray-900 dark:text-white">{{ aula.ch_semanal }}h</td>
+                            <td class="p-3 text-center">
+                                <a href="{{ url_for('quadro_aulas.remover_aula', aula_id=aula.id, curso_id=id_url) }}" class="inline-flex justify-center items-center p-2 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="Remover">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="p-8 text-center text-gray-500 dark:text-gray-400">
+                                Nenhuma aula ou ambiente cadastrado ainda para este professor.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+    const turmasBanco = {{ turmas_escola | tojson | safe }};
+    const selectTurno = document.getElementById('select-turno');
+    const selectSerie = document.getElementById('select-serie');
+    const btnLetras = document.getElementById('btn-letras');
+    const listaLetras = document.getElementById('lista-letras');
+    const textoLetras = document.getElementById('texto-letras');
+    const dropdownLetras = document.getElementById('dropdown-letras');
+    
+    const containerTurmas = document.getElementById('container-inputs-turmas');
+
+    // Vanilla JS Dropdown Toggle
+    btnLetras.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if(!btnLetras.disabled) {
+            dropdownLetras.classList.toggle('hidden');
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!btnLetras.contains(e.target) && !dropdownLetras.contains(e.target)) {
+            dropdownLetras.classList.add('hidden');
+        }
+    });
+
+    function parseTurma(nomeOriginal) {
+        if (!nomeOriginal) return { serie: '', letra: '' };
+        let nomeLimpo = nomeOriginal.toUpperCase().trim();
+        let serieEncontrada = '';
+        let letraEncontrada = '';
+
+        const matchSerie = nomeLimpo.match(/([1-9])\s*(?:º|O|ª|A)?\s*(ANO|S[EÉ]RIE)/);
+        const matchCiclo = nomeLimpo.match(/(CICLO\s+[IVX]+)/);
+
+        if (matchSerie) {
+            let numero = matchSerie[1];
+            let tipo = matchSerie[2];
+            if (tipo.startsWith('S')) {
+                serieEncontrada = numero + 'ª SÉRIE';
+            } else {
+                serieEncontrada = numero + 'º ANO';
+            }
+        } else if (matchCiclo) {
+            serieEncontrada = matchCiclo[1]; 
+        } else {
+            serieEncontrada = nomeLimpo.split(' ')[0] || nomeLimpo;
+        }
+
+        let resto = nomeLimpo;
+        if (matchSerie) resto = nomeLimpo.replace(matchSerie[0], '');
+        else if (matchCiclo) resto = nomeLimpo.replace(matchCiclo[0], '');
+
+        const matchLetra = resto.match(/\b([A-Z])\b/);
+        if (matchLetra) {
+            letraEncontrada = matchLetra[1];
+        }
+
+        return { serie: serieEncontrada, letra: letraEncontrada };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const turnosUnicos = [...new Set(turmasBanco.map(t => t.turno || t.descricaoTurno))].filter(Boolean);
+        turnosUnicos.forEach(turno => selectTurno.add(new Option(turno, turno)));
+        
+        selectTurno.add(new Option("OPTATIVA / EXTRA / APOIO", "OPTATIVA / EXTRA / APOIO"));
+    });
+
+    selectTurno.addEventListener('change', function() {
+        const turnoEscolhido = this.value;
+        selectSerie.innerHTML = '<option value="" selected>Série...</option>';
+        listaLetras.innerHTML = ''; 
+        textoLetras.textContent = 'Letras...'; 
+        containerTurmas.innerHTML = ''; 
+        btnLetras.disabled = true;
+
+        if (turnoEscolhido === "OPTATIVA / EXTRA / APOIO") {
+            selectSerie.disabled = false;
+            selectSerie.add(new Option("TODAS / AMBIENTE LIVRE", "TODAS / AMBIENTE LIVRE"));
+        } else if (turnoEscolhido) {
+            selectSerie.disabled = false;
+            const turmasDoTurno = turmasBanco.filter(t => (t.turno || t.descricaoTurno) === turnoEscolhido);
+            const seriesLimpas = turmasDoTurno.map(t => parseTurma(t.nome || t.descricaoTurma).serie);
+            
+            const seriesUnicas = [...new Set(seriesLimpas)].filter(Boolean).sort();
+            seriesUnicas.forEach(serie => selectSerie.add(new Option(serie, serie)));
+            
+            selectSerie.add(new Option("OPTATIVA", "OPTATIVA"));
+        } else {
+            selectSerie.disabled = true; 
+        }
+    });
+
+    selectSerie.addEventListener('change', function() {
+        const turnoEscolhido = selectTurno.value;
+        const serieEscolhida = this.value; 
+        listaLetras.innerHTML = ''; 
+        textoLetras.textContent = 'Letras...'; 
+        containerTurmas.innerHTML = ''; 
+
+        if (serieEscolhida === "OPTATIVA" || serieEscolhida === "TODAS / AMBIENTE LIVRE") {
+            btnLetras.disabled = false;
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <div class="flex items-center px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">
+                    <input class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600 letra-checkbox" type="checkbox" value="LIVRE" id="chkLIVRE">
+                    <label class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300 w-full cursor-pointer" for="chkLIVRE">Livre / Multisseriada</label>
+                </div>`;
+            listaLetras.appendChild(li);
+            
+            document.querySelectorAll('.letra-checkbox').forEach(chk => {
+                chk.addEventListener('change', atualizarInputEscondido);
+            });
+
+        } else if (serieEscolhida) {
+            btnLetras.disabled = false;
+            
+            const letrasEncontradas = [];
+            turmasBanco.forEach(t => {
+                if ((t.turno || t.descricaoTurno) === turnoEscolhido) {
+                    const parsed = parseTurma(t.nome || t.descricaoTurma);
+                    if (parsed.serie === serieEscolhida && parsed.letra) {
+                        letrasEncontradas.push(parsed.letra);
+                    }
+                }
+            });
+
+            const letrasUnicas = [...new Set(letrasEncontradas)].sort();
+            
+            letrasUnicas.forEach(letra => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div class="flex items-center px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">
+                        <input class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600 letra-checkbox" type="checkbox" value="${letra}" id="chk${letra}">
+                        <label class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300 w-full cursor-pointer" for="chk${letra}">Turma ${letra}</label>
+                    </div>`;
+                listaLetras.appendChild(li);
+            });
+
+            const liOptativa = document.createElement('li');
+            liOptativa.innerHTML = `
+                <div class="flex items-center px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">
+                    <input class="w-4 h-4 text-amber-600 bg-gray-100 border-gray-300 rounded focus:ring-amber-500 dark:focus:ring-amber-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600 letra-checkbox" type="checkbox" value="OPTATIVA" id="chkOPTATIVA_extra">
+                    <label class="ml-2 text-sm font-bold text-amber-600 dark:text-amber-500 w-full cursor-pointer" for="chkOPTATIVA_extra">Turma OPTATIVA</label>
+                </div>`;
+            listaLetras.appendChild(liOptativa);
+
+            document.querySelectorAll('.letra-checkbox').forEach(chk => {
+                chk.addEventListener('change', atualizarInputEscondido);
+            });
+        } else {
+            btnLetras.disabled = true; 
+        }
+    });
+
+    function atualizarInputEscondido() {
+        let selecionadas = [];
+        containerTurmas.innerHTML = ''; 
+
+        document.querySelectorAll('.letra-checkbox').forEach(c => {
+            if (c.checked) {
+                selecionadas.push(c.value);
+                
+                let input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'letras[]';
+                input.value = c.value;
+                containerTurmas.appendChild(input);
+            }
+        });
+        
+        const textoFinal = selecionadas.length > 0 ? selecionadas.join(', ') : 'Letras...';
+        textoLetras.textContent = textoFinal;
+    }
+
+    $(document).ready(function() {
+        $('select:not(.ignorar-select2)').select2({
+            width: '100%', 
+            dropdownAutoWidth: true,
+            language: {
+                noResults: function() {
+                    return "Nenhum resultado encontrado";
+                }
+            }
+        });
+
+        $('#select-disciplina').on('change', function() {
+            if($(this).val() === 'Outras') {
+                $('#div-outra').show();
+                $('#input-outra').prop('required', true);
+            } else {
+                $('#div-outra').hide();
+                $('#input-outra').prop('required', false).val('');
+            }
+        });
+    });
+</script>
+{% endblock %}

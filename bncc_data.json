@@ -1,0 +1,56 @@
+{
+  "Ensino_Fundamental_I": {
+    "1º_Ano": [
+      {"disciplina": "Língua Portuguesa", "aulas_semanais": 8, "habilidades_exemplo": ["EF01LP01", "EF01LP02"]},
+      {"disciplina": "Matemática", "aulas_semanais": 5, "habilidades_exemplo": ["EF01MA01", "EF01MA02"]},
+      {"disciplina": "Ciências", "aulas_semanais": 2, "habilidades_exemplo": ["EF01CI01"]},
+      {"disciplina": "História", "aulas_semanais": 2, "habilidades_exemplo": ["EF01HI01"]},
+      {"disciplina": "Geografia", "aulas_semanais": 2, "habilidades_exemplo": ["EF01GE01"]},
+      {"disciplina": "Arte", "aulas_semanais": 2},
+      {"disciplina": "Educação Física", "aulas_semanais": 2}
+    ],
+    "5º_Ano": [
+      {"disciplina": "Língua Portuguesa", "aulas_semanais": 8, "habilidades_exemplo": ["EF05LP01", "EF05LP02"]},
+      {"disciplina": "Matemática", "aulas_semanais": 6, "habilidades_exemplo": ["EF05MA01", "EF05MA02"]},
+      {"disciplina": "Ciências", "aulas_semanais": 3, "habilidades_exemplo": ["EF05CI01"]},
+      {"disciplina": "História", "aulas_semanais": 3, "habilidades_exemplo": ["EF05HI01"]},
+      {"disciplina": "Geografia", "aulas_semanais": 3, "habilidades_exemplo": ["EF05GE01"]},
+      {"disciplina": "Arte", "aulas_semanais": 2},
+      {"disciplina": "Educação Física", "aulas_semanais": 2}
+    ]
+  },
+  "Ensino_Fundamental_II": {
+    "6º_Ano": [
+      {"disciplina": "Língua Portuguesa", "aulas_semanais": 6, "habilidades_exemplo": ["EF06LP01", "EF06LP02"]},
+      {"disciplina": "Matemática", "aulas_semanais": 6, "habilidades_exemplo": ["EF06MA01", "EF06MA02"]},
+      {"disciplina": "Ciências", "aulas_semanais": 4, "habilidades_exemplo": ["EF06CI01"]},
+      {"disciplina": "História", "aulas_semanais": 4, "habilidades_exemplo": ["EF06HI01"]},
+      {"disciplina": "Geografia", "aulas_semanais": 4, "habilidades_exemplo": ["EF06GE01"]},
+      {"disciplina": "Arte", "aulas_semanais": 2},
+      {"disciplina": "Educação Física", "aulas_semanais": 2}
+    ],
+    "9º_Ano": [
+      {"disciplina": "Língua Portuguesa", "aulas_semanais": 6, "habilidades_exemplo": ["EF09LP01", "EF09LP02"]},
+      {"disciplina": "Matemática", "aulas_semanais": 6, "habilidades_exemplo": ["EF09MA01", "EF09MA02"]},
+      {"disciplina": "Ciências", "aulas_semanais": 4, "habilidades_exemplo": ["EF09CI01"]},
+      {"disciplina": "História", "aulas_semanais": 4, "habilidades_exemplo": ["EF09HI01"]},
+      {"disciplina": "Geografia", "aulas_semanais": 4, "habilidades_exemplo": ["EF09GE01"]},
+      {"disciplina": "Arte", "aulas_semanais": 2},
+      {"disciplina": "Educação Física", "aulas_semanais": 2}
+    ]
+  },
+  "Ensino_Medio": {
+    "1ª_Serie": [
+      {"disciplina": "Linguagens e suas Tecnologias", "aulas_semanais": 7},
+      {"disciplina": "Matemática e suas Tecnologias", "aulas_semanais": 6},
+      {"disciplina": "Ciências da Natureza e suas Tecnologias", "aulas_semanais": 6},
+      {"disciplina": "Ciências Humanas e Sociais Aplicadas", "aulas_semanais": 5}
+    ],
+    "3ª_Serie": [
+      {"disciplina": "Linguagens e suas Tecnologias", "aulas_semanais": 7},
+      {"disciplina": "Matemática e suas Tecnologias", "aulas_semanais": 6},
+      {"disciplina": "Ciências da Natureza e suas Tecnologias", "aulas_semanais": 6},
+      {"disciplina": "Ciências Humanas e Sociais Aplicadas", "aulas_semanais": 5}
+    ]
+  }
+}

@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="w-full max-w-7xl mx-auto py-6 space-y-6">
+
+    <div class="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-6 mb-8 overflow-hidden shadow-inner border border-gray-300 dark:border-white/5">
+        <div class="bg-blue-600 dark:bg-cyan-500 h-full flex items-center justify-center text-xs font-bold text-white transition-all duration-500 ease-out" style="width: 66%">
+            Passo 4/6: Validação de Professores
+        </div>
+    </div>
+
+    <div class="flex flex-col xl:flex-row justify-between items-start xl:items-end gap-6 bg-white dark:bg-[#1e1e1e] p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 transition-colors">
+        <div>
+            <h5 class="text-gray-500 dark:text-gray-400 font-bold mb-1 text-sm uppercase tracking-wider">Passo 4 de 6</h5>
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 dark:text-white flex items-center m-0">
+                <i class="fas fa-user-check text-blue-600 dark:text-cyan-500 mr-3"></i> Validação de Professores
+            </h2>
+            <p class="text-gray-600 dark:text-gray-400 mt-2 font-medium text-sm md:text-base m-0">{{ escola_nome }}</p>
+        </div>
+        <div class="flex flex-wrap gap-3 w-full xl:w-auto">
+            <a href="/quadro-aulas/step3" class="flex-1 xl:flex-none inline-flex items-center justify-center px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-800 dark:text-white text-sm font-semibold rounded-xl border border-gray-300 dark:border-gray-600 transition-colors shadow-sm">
+                <i class="fas fa-arrow-left mr-2"></i> Voltar
+            </a>
+            <a href="{{ url_for('quadro_aulas.step4', sync='true') }}" id="btn-sincronizar" class="flex-1 xl:flex-none inline-flex items-center justify-center px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-cyan-900/30 dark:hover:bg-cyan-900/50 dark:text-cyan-400 border border-blue-200 dark:border-cyan-800/50 text-sm font-semibold rounded-xl transition-colors shadow-sm" onclick="iniciarSync()">
+                <i class="fas fa-sync-alt mr-2"></i> Atualizar do SIAGE
+            </a>
+            <a href="/quadro-aulas/quadro_geral_professores" class="flex-1 xl:flex-none inline-flex items-center justify-center px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white dark:bg-amber-600 dark:hover:bg-amber-700 text-sm font-bold rounded-xl transition-colors shadow-sm">
+                <i class="fas fa-search mr-2"></i> Quadro Geral
+            </a>
+            <a href="/quadro-aulas/step5" class="flex-1 xl:flex-none inline-flex items-center justify-center px-4 py-2 bg-green-600 hover:bg-green-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-colors shadow-sm">
+                Ir para o Passo 5 <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-[#1e1e1e] p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 transition-colors">
+        <p class="text-gray-800 dark:text-white font-bold mb-4 uppercase text-sm tracking-wide">Filtrar por Status:</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            
+            <div id="filter-PRE_APROVADO" class="filter-box cursor-pointer p-4 rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center text-center bg-gray-50 border-gray-200 dark:bg-gray-800 dark:border-gray-700 hover:bg-yellow-50 dark:hover:bg-yellow-900/20" onclick="filtrarTabela('PRE_APROVADO', this)">
+                <div class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 filter-title">PRÉ-APROVADO</div>
+                <div class="text-3xl font-black text-yellow-600 dark:text-yellow-400">{{ qtd_pre }}</div>
+            </div>
+
+            <div id="filter-APROVADO" class="filter-box cursor-pointer p-4 rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center text-center border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-4 ring-blue-500/20" onclick="filtrarTabela('APROVADO', this)">
+                <div class="text-xs font-bold text-blue-800 dark:text-blue-300 uppercase tracking-wider mb-1 filter-title">APROVADO</div>
+                <div class="text-3xl font-black text-blue-600 dark:text-cyan-400">{{ qtd_aprovados }}</div>
+            </div>
+
+            <div id="filter-REPROVADO" class="filter-box cursor-pointer p-4 rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center text-center bg-gray-50 border-gray-200 dark:bg-gray-800 dark:border-gray-700 hover:bg-red-50 dark:hover:bg-red-900/20" onclick="filtrarTabela('REPROVADO', this)">
+                <div class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 filter-title">REPROVADO</div>
+                <div class="text-3xl font-black text-red-600 dark:text-red-400">{{ qtd_reprovados }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="relative">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <i class="fas fa-search text-gray-400 dark:text-gray-500"></i>
+        </div>
+        <input type="text" id="inputPesquisa" class="w-full pl-11 pr-4 py-4 bg-white dark:bg-[#1e1e1e] border border-gray-200 dark:border-white/5 rounded-2xl text-gray-800 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm font-medium" placeholder="Digite o Nome do Servidor ou a Matrícula para filtrar..." onkeyup="aplicarFiltros()">
+    </div>
+
+    <form method="POST" id="form-professores" action="/quadro-aulas/salvar_lista_professores">
+        <input type="hidden" name="matricula_abrir" id="matricula_abrir" value="">
+        <input type="hidden" name="curso_id_abrir" id="curso_id_abrir" value=""> 
+
+        <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 overflow-hidden transition-colors duration-300 mb-6">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[900px]">
+                    <thead class="bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm tracking-wider border-b border-gray-200 dark:border-gray-700">
+                        <tr>
+                            <th class="p-4 font-bold w-[25%]">Nome do Servidor</th>
+                            <th class="p-4 font-bold w-[12%]">Matrícula</th> 
+                            <th class="p-4 font-bold w-[20%]">Formação Acadêmica</th>
+                            <th class="p-4 font-bold w-[10%] text-center">Status</th>
+                            <th class="p-4 font-bold w-[20%]">Observação 1</th>
+                            <th class="p-4 font-bold w-[13%] text-center">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela" class="divide-y divide-gray-200 dark:divide-gray-700">
+                        {% for p in professores %}
+                        <tr class="linha-prof hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors" data-status="{{ p.status }}">
+                            <td class="p-3 align-middle">
+                                <span class="font-bold text-gray-800 dark:text-white text-sm uppercase">{{ p.nome }}</span>
+                                <input type="hidden" name="nome_prof[]" value="{{ p.nome }}">
+                                <input type="hidden" name="origem_prof[]" value="{{ p.origem | default('SIAGE') }}">
+                            </td>
+                            
+                            <td class="p-3 align-middle">
+                                <span class="font-bold text-blue-600 dark:text-cyan-400">{{ p.matricula }}</span>
+                                <input type="hidden" name="matricula_prof[]" value="{{ p.matricula }}">
+                            </td> 
+                            
+                            <td class="p-3 align-middle">
+                                {% if p.eh_manual %}
+                                    <input type="text" name="formacao_prof[]" class="w-full px-3 py-2 bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-600 dark:text-gray-400 text-sm outline-none cursor-not-allowed" value="Curso Superior" readonly>
+                                {% else %}
+                                    <input type="hidden" name="formacao_prof[]" value="{{ p.formacoes | join(' | ') }}">
+                                    <select class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
+                                        {% for f in p.formacoes %}
+                                            <option value="{{ f }}" {% if 'SUPERIOR' in f|upper or 'GRADUAÇÃO' in f|upper or 'LICENCIATURA' in f|upper %}selected{% endif %}>
+                                                {{ f }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                {% endif %}
+                            </td>
+
+                            <td class="p-3 align-middle text-center">
+                                <input type="hidden" name="status_prof[]" value="{{ p.status }}">
+                                {% if p.status == 'APROVADO' %}
+                                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-900/30 dark:text-cyan-400 dark:border-blue-800/50">APROVADO</span>
+                                {% elif p.status == 'PRE_APROVADO' %}
+                                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800 border border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800/50">PRÉ-APROVADO</span>
+                                {% elif p.status == 'REPROVADO' %}
+                                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800/50">REPROVADO</span>
+                                {% else %}
+                                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-800 border border-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700">{{ p.status }}</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td class="p-3 align-middle">
+                                <input type="text" name="observacao_prof[]" class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-colors placeholder-gray-400" value="{{ p.observacao | default('') }}" placeholder="Ex: Completa C.H...">
+                            </td>
+
+                            <td class="p-3 align-middle text-center">
+                                <div class="flex items-center justify-center gap-2">
+                                    <button type="button" class="px-3 py-1.5 bg-{{ p.cor_botao | default('blue-600') }} hover:bg-blue-700 dark:bg-cyan-600 dark:hover:bg-cyan-700 text-white text-sm font-bold rounded-lg shadow-sm transition-colors" onclick="abrirQuadro('{{ p.curso_id }}')">
+                                        Abrir
+                                    </button>
+                                    
+                                    {% if p.eh_manual %}
+                                    <button type="button" class="px-3 py-1.5 bg-transparent border border-red-500 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 dark:border-red-400 dark:text-red-400 rounded-lg transition-colors" onclick="removerLinha(this)" title="Remover Professor Manual">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr id="linha-vazia">
+                            <td colspan="6" class="text-center py-12 text-gray-500 dark:text-gray-400">
+                                <i class="fas fa-user-times text-5xl mb-4 opacity-50 block"></i>
+                                <p class="font-medium text-lg">Nenhum professor encontrado para esta escola no SIAGE.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="bg-gray-50 dark:bg-gray-900 p-4 border-t border-gray-200 dark:border-gray-700 flex flex-col md:flex-row justify-between items-center gap-4 transition-colors">
+                <button type="button" class="w-full md:w-auto px-5 py-2.5 bg-white dark:bg-gray-800 border-2 border-dashed border-gray-300 hover:border-blue-500 dark:border-gray-600 dark:hover:border-cyan-500 text-gray-700 dark:text-gray-300 font-bold rounded-xl transition-all flex items-center justify-center gap-2" onclick="adicionarProfessorManualmente()">
+                    <i class="fas fa-plus text-green-500 dark:text-green-400"></i> Adicionar Professor Manualmente
+                </button>
+                <button type="submit" class="w-full md:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-700 dark:bg-cyan-600 dark:hover:bg-cyan-700 text-white font-bold rounded-xl shadow-lg shadow-blue-500/30 flex items-center justify-center transition-all transform hover:scale-[1.02]">
+                    <i class="fas fa-save mr-2"></i> Salvar Lista Base
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    let statusAtualFiltro = 'APROVADO';
+
+    // Validação antes do submit
+    document.getElementById('form-professores').addEventListener('submit', function(e) {
+        if (document.getElementById('matricula_abrir').value !== "" || document.getElementById('curso_id_abrir').value !== "") {
+            return true;
+        }
+
+        const matriculasInputs = document.querySelectorAll('input[name="matricula_prof[]"]');
+        const statusInputs = document.querySelectorAll('input[name="status_prof[]"]');
+        
+        const matriculasSet = new Set();
+        let temDuplicata = false;
+
+        for (let i = 0; i < matriculasInputs.length; i++) {
+            let val = matriculasInputs[i].value.trim();
+            let status = statusInputs[i].value.trim();
+            let chave_unicidade = val + "_" + status; 
+
+            if (val !== "") {
+                if (matriculasSet.has(chave_unicidade)) {
+                    temDuplicata = true;
+                    alert("⚠️ ERRO: A matrícula '" + val + "' está duplicada nesta aba (" + status + ")! O sistema aceita a mesma matrícula em abas separadas, mas não juntas.");
+                    
+                    // Mostra a aba onde o erro ocorreu para o usuário corrigir
+                    filtrarTabela(status, document.getElementById('filter-' + status));
+                    
+                    if (matriculasInputs[i].type !== 'hidden') {
+                        matriculasInputs[i].focus();
+                    }
+                    break;
+                }
+                matriculasSet.add(chave_unicidade);
+            }
+        }
+
+        if (temDuplicata) {
+            e.preventDefault(); 
+            return false;
+        }
+    });
+
+    // Filtra Tabela e Altera Estilo dos Cards (Tailwind Way)
+    function filtrarTabela(statusBuscado, elementoClicado) {
+        statusAtualFiltro = statusBuscado;
+        
+        // Remove active state classes de todos os cards
+        document.querySelectorAll('.filter-box').forEach(box => {
+            // Estilos padrão inativos
+            box.classList.remove('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20', 'ring-4', 'ring-blue-500/20');
+            box.classList.add('bg-gray-50', 'border-gray-200', 'dark:bg-gray-800', 'dark:border-gray-700');
+            
+            // Textos para inativo
+            const title = box.querySelector('.filter-title');
+            title.classList.remove('text-blue-800', 'dark:text-blue-300');
+            title.classList.add('text-gray-500', 'dark:text-gray-400');
+        });
+        
+        // Adiciona active state no clicado
+        if(elementoClicado) {
+            elementoClicado.classList.remove('bg-gray-50', 'border-gray-200', 'dark:bg-gray-800', 'dark:border-gray-700', 'hover:bg-yellow-50', 'hover:bg-red-50', 'dark:hover:bg-yellow-900/20', 'dark:hover:bg-red-900/20');
+            elementoClicado.classList.add('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20', 'ring-4', 'ring-blue-500/20');
+            
+            const title = elementoClicado.querySelector('.filter-title');
+            title.classList.remove('text-gray-500', 'dark:text-gray-400');
+            title.classList.add('text-blue-800', 'dark:text-blue-300');
+        }
+
+        aplicarFiltros();
+    }
+
+    // Lógica de pesquisa e filtro visual
+    function aplicarFiltros() {
+        const termoBusca = document.getElementById('inputPesquisa').value.toLowerCase();
+        const linhas = document.querySelectorAll('.linha-prof');
+        
+        linhas.forEach(linha => {
+            const statusLinha = linha.getAttribute('data-status');
+            
+            let nome = "";
+            let matricula = "";
+            
+            const inputNome = linha.querySelector('input[name="nome_prof[]"]');
+            if (inputNome) nome = inputNome.value.toLowerCase();
+            
+            const inputMat = linha.querySelector('input[name="matricula_prof[]"]');
+            if (inputMat) matricula = inputMat.value.toLowerCase();
+
+            const textoLinha = linha.innerText.toLowerCase();
+            const atendeStatus = (statusAtualFiltro === 'TODOS' || statusLinha === statusAtualFiltro);
+            const atendePesquisa = (termoBusca === "" || nome.includes(termoBusca) || matricula.includes(termoBusca) || textoLinha.includes(termoBusca));
+            
+            if (atendeStatus && atendePesquisa) {
+                linha.style.display = '';
+            } else {
+                linha.style.display = 'none';
+            }
+        });
+    }
+
+    // Injeção de linha manual com classes Tailwind
+    function adicionarProfessorManualmente() {
+        const tbody = document.getElementById('corpo-tabela');
+        const linhaVazia = document.getElementById('linha-vazia');
+        
+        if (linhaVazia) linhaVazia.remove();
+        
+        // Garante que a linha seja adicionada na visualização 'APROVADO'
+        if (statusAtualFiltro !== 'APROVADO') {
+            filtrarTabela('APROVADO', document.getElementById('filter-APROVADO'));
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'linha-prof hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors';
+        tr.setAttribute('data-status', 'APROVADO');
+        
+        tr.innerHTML = `
+            <td class="p-3 align-middle">
+                <input type="text" class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-white uppercase font-bold text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-colors" name="nome_prof[]" placeholder="Nome completo" required onkeyup="aplicarFiltros()">
+                <input type="hidden" name="origem_prof[]" value="MANUAL">
+            </td>
+            <td class="p-3 align-middle">
+                <input type="text" class="w-full px-3 py-2 bg-blue-50 dark:bg-gray-900 border border-blue-200 dark:border-gray-600 rounded-lg text-blue-800 dark:text-cyan-400 font-bold text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-colors" name="matricula_prof[]" placeholder="Ex: 123456-7" required onkeyup="aplicarFiltros()">
+            </td>
+            <td class="p-3 align-middle">
+                <input type="text" class="w-full px-3 py-2 bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-600 dark:text-gray-400 text-sm outline-none cursor-not-allowed" name="formacao_prof[]" value="Curso Superior" readonly>
+            </td>
+            <td class="p-3 align-middle text-center">
+                <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-900/30 dark:text-cyan-400 dark:border-blue-800/50">APROVADO</span>
+                <input type="hidden" name="status_prof[]" value="APROVADO">
+            </td>
+            <td class="p-3 align-middle">
+                <input type="text" name="observacao_prof[]" class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-colors placeholder-gray-400" placeholder="Ex: Tem 2 matrículas...">
+            </td>
+            <td class="p-3 align-middle text-center">
+                <div class="flex items-center justify-center gap-2">
+                    <button type="button" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 dark:bg-cyan-600 dark:hover:bg-cyan-700 text-white text-sm font-bold rounded-lg shadow-sm transition-colors" onclick="abrirQuadro(this)">Abrir</button>
+                    <button type="button" class="px-3 py-1.5 bg-transparent border border-red-500 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 dark:border-red-400 dark:text-red-400 rounded-lg transition-colors" onclick="removerLinha(this)" title="Remover Professor">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+        
+        // Foca no campo de nome recém-criado
+        tr.querySelector('input[name="nome_prof[]"]').focus();
+        aplicarFiltros();
+    }
+
+    // Remoção suave
+    function removerLinha(botao) {
+        const linha = botao.closest('tr');
+        if (linha) {
+            linha.style.opacity = '0';
+            setTimeout(() => {
+                linha.remove();
+                
+                // Se a tabela ficar vazia, recria a mensagem
+                if(document.querySelectorAll('.linha-prof').length === 0) {
+                    const tbody = document.getElementById('corpo-tabela');
+                    tbody.innerHTML = `
+                        <tr id="linha-vazia">
+                            <td colspan="6" class="text-center py-12 text-gray-500 dark:text-gray-400">
+                                <i class="fas fa-user-times text-5xl mb-4 opacity-50 block"></i>
+                                <p class="font-medium text-lg">Nenhum professor encontrado para esta escola no SIAGE.</p>
+                            </td>
+                        </tr>
+                    `;
+                }
+            }, 200);
+        }
+    }
+
+    // Abertura do Quadro (Fallback para manual e ID para SIAGE)
+    function abrirQuadro(elemento_ou_id) {
+        if (typeof elemento_ou_id === 'object') {
+            let matricula = elemento_ou_id.closest('tr').querySelector('input[name="matricula_prof[]"]').value;
+            if (!matricula || matricula.trim() === "") {
+                alert("⚠️ Atenção: Por favor, preencha a Matrícula do professor antes de abrir o quadro de aulas!");
+                return;
+            }
+            document.getElementById('matricula_abrir').value = matricula;
+        } else {
+            document.getElementById('curso_id_abrir').value = elemento_ou_id;
+        }
+        document.getElementById('form-professores').submit();
+    }
+
+    // Botão de Sync animado
+    function iniciarSync() {
+        const btn = document.getElementById('btn-sincronizar');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Acordando o Robô...';
+        btn.classList.add('opacity-70', 'cursor-not-allowed');
+        btn.style.pointerEvents = 'none'; 
+    }
+
+    // Inicialização
+    window.onload = function() {
+        // Inicializa forçando a visão de Aprovados
+        filtrarTabela('APROVADO', document.getElementById('filter-APROVADO'));
+    };
+</script>
+{% endblock %}

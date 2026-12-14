@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <title>Quadro de Aulas - 3ª GRE</title>
+
+    <script>
+        // --- SCRIPT DE AUTO-RECORTE (EXECUTA ANTES DE TUDO) ---
+        (function() {
+            fetch('/quadro-aulas/api/version?t=' + Date.now(), { cache: 'no-store' })
+                .then(res => res.json())
+                .then(data => {
+                    const vServidor = data.versao;
+                    const vLocal = localStorage.getItem('siage_versao_atual');
+                    
+                    // Pega o parâmetro 'v' da URL atual
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const vNaUrl = urlParams.get('v');
+
+                    // Se a versão mudou OU a URL não tem a versão atual
+                    if (vServidor && (vServidor !== vLocal || vServidor !== vNaUrl)) {
+                        console.log("🛠️ Versão desatualizada. Forçando limpeza...");
+                        
+                        localStorage.setItem('siage_versao_atual', vServidor);
+                        
+                        // Limpa Caches de PWA
+                        if ('caches' in window) {
+                            caches.keys().then(names => {
+                                for (let name of names) caches.delete(name);
+                            });
+                        }
+
+                        // Limpa Service Workers
+                        if ('serviceWorker' in navigator) {
+                            navigator.serviceWorker.getRegistrations().then(regs => {
+                                for(let reg of regs) reg.unregister();
+                            });
+                        }
+
+                        // A MANOBRA FINAL: Redireciona para a URL com a versão nova
+                        // Isso mata o cache do Iframe instantaneamente
+                        const novaUrl = window.location.pathname + '?v=' + vServidor;
+                        window.location.replace(novaUrl);
+                    }
+                }).catch(e => console.log("Modo offline ou erro de versão"));
+        })();
+    </script>
+
+    <link rel="manifest" href="{{ url_for('quadro_aulas.static', filename='manifest.json') }}">
+    <link rel="icon" href="{{ url_for('quadro_aulas.static', filename='favicon.png') }}" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+    
+    <style>
+        .glass-switcher { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px; padding: 4px; display: flex; position: relative; width: 126px; height: 42px; cursor: pointer; user-select: none; }
+        .glass-slot { flex: 1; display: flex; align-items: center; justify-content: center; z-index: 2; }
+        .glass-icon { font-size: 1.2rem; color: rgba(255, 255, 255, 0.4); transition: all 0.3s; }
+        .glass-active-button { position: absolute; top: 4px; left: 4px; width: 38px; height: 34px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; transition: all 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28); z-index: 1; }
+        html[data-theme="light"] .glass-active-button { transform: translateX(0); }
+        html[data-theme="system"] .glass-active-button { transform: translateX(40px); }
+        html[data-theme="dark"] .glass-active-button { transform: translateX(80px); }
+        html[data-theme="light"] label[for="theme-light"] .glass-icon,
+        html[data-theme="system"] label[for="theme-system"] .glass-icon,
+        html[data-theme="dark"] label[for="theme-dark"] .glass-icon { color: #ffffff; transform: scale(1.1); }
+        input[type="radio"].theme-radio { display: none; }
+    </style>
+
+    <script>
+        // Tema (Aplica a classe dark imediatamente)
+        (function() {
+            const theme = localStorage.getItem('color-theme') || 'system';
+            document.documentElement.setAttribute('data-theme', theme);
+            if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+</head>
+<body class="bg-gray-100 min-h-screen dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300">
+    
+    <nav class="bg-blue-800 dark:bg-gray-950 text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <i class="fas fa-chalkboard"></i> Quadro de Aulas
+            </h1>
+            <div class="flex items-center space-x-4">
+                <div class="glass-switcher">
+                    <div class="glass-active-button"></div>
+                    <input type="radio" name="theme-select" id="theme-light" value="light" class="theme-radio" onclick="setTheme('light')">
+                    <label for="theme-light" class="glass-slot"><span class="glass-icon">☀️</span></label>
+                    <input type="radio" name="theme-select" id="theme-system" value="system" class="theme-radio" onclick="setTheme('system')">
+                    <label for="theme-system" class="glass-slot"><span class="glass-icon">🖥️</span></label>
+                    <input type="radio" name="theme-select" id="theme-dark" value="dark" class="theme-radio" onclick="setTheme('dark')">
+                    <label for="theme-dark" class="glass-slot"><span class="glass-icon">🌙</span></label>
+                </div>
+                {% if session.get('inep') %}
+                <a href="{{ url_for('quadro_aulas.logout') }}" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto mt-8 p-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-6 space-y-3">
+                {% for category, message in messages %}
+                    <div class="p-4 rounded-xl shadow-sm border flex items-center gap-3 {{ 'bg-green-100 text-green-700 border-green-300 dark:bg-green-900/30 dark:text-green-300' if category == 'success' else 'bg-red-100 text-red-700 border-red-300 dark:bg-red-900/30 dark:text-red-300' }}">
+                        <i class="fas {{ 'fa-check-circle' if category == 'success' else 'fa-exclamation-circle' }}"></i>
+                        <span class="font-medium">{{ message }}</span>
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        function setTheme(theme) {
+            const html = document.documentElement;
+            html.setAttribute('data-theme', theme);
+            localStorage.setItem('color-theme', theme);
+            window.location.reload(); 
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('color-theme') || 'system';
+            if(document.getElementById(`theme-${savedTheme}`)) document.getElementById(`theme-${savedTheme}`).checked = true;
+
+            // Registro do Service Worker normal apenas se não houver atualização pendente
+            if ('serviceWorker' in navigator) {
+                const vAtual = localStorage.getItem('siage_versao_atual') || '1.0';
+                navigator.serviceWorker.register('/sw.js?v=' + vAtual);
+            }
+        });
+    </script>
+</body>
+</html>

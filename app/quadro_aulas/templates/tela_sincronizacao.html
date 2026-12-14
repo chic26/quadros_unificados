@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* Efeito de brilho na barra apenas para o dark mode */
+    .dark .progress-glow {
+        box-shadow: 0 0 15px rgba(6, 182, 212, 0.5);
+    }
+</style>
+
+<div class="flex items-center justify-center min-h-[70vh]">
+    <div class="bg-white dark:bg-[#1e1e1e] p-8 md:p-12 rounded-2xl shadow-xl dark:shadow-2xl border border-gray-200 dark:border-white/5 text-center w-full max-w-lg transition-colors duration-300">
+        
+        <div class="flex justify-center mb-6">
+            <div id="status-icon-container">
+                <svg id="loading-spinner" class="animate-spin h-12 w-12 text-blue-600 dark:text-cyan-500 transition-colors duration-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <svg id="success-check" class="h-12 w-12 text-green-500 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+        </div>
+
+        <h3 class="text-2xl font-bold mb-2 tracking-tight text-gray-800 dark:text-white" id="status-title">Preparando SAGE</h3>
+        <p class="text-gray-500 dark:text-gray-400 mb-8" id="status-text">Iniciando download do banco de dados...</p>
+
+        <div class="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-4 mb-2 overflow-hidden border border-gray-300 dark:border-white/5 transition-colors duration-300">
+            <div id="barra-progresso" 
+                 class="bg-blue-600 dark:bg-cyan-500 h-full rounded-full transition-all duration-300 ease-out w-[0%] progress-glow">
+            </div>
+        </div>
+        <div id="porcentagem-texto" class="text-xs font-mono text-blue-600 dark:text-cyan-500 text-right">0%</div>
+
+        <div id="error-container" class="hidden mt-6">
+            <p class="text-red-500 dark:text-red-400 text-sm mb-4">A sincronização falhou. Verifique sua conexão.</p>
+            <button onclick="window.location.reload()" class="bg-red-100 text-red-600 dark:bg-red-500/20 dark:text-red-400 border border-red-200 dark:border-red-500/50 px-4 py-2 rounded-lg hover:bg-red-200 dark:hover:bg-red-500/30 transition-all text-sm font-semibold">
+                Tentar Novamente
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function iniciarSincronizacao() {
+        const barra = document.getElementById('barra-progresso');
+        const textoPorcentagem = document.getElementById('porcentagem-texto');
+        const statusText = document.getElementById('status-text');
+        const statusTitle = document.getElementById('status-title');
+        
+        let progressoFake = 0;
+        
+        // 1. Inicia o timer visual para a barra não ficar parada (Sobe até 90%)
+        const timerVisual = setInterval(() => {
+            if (progressoFake < 90) {
+                progressoFake += 1;
+                atualizarBarra(progressoFake);
+                
+                // Frases dinâmicas baseadas no progresso
+                if(progressoFake === 30) statusText.innerText = 'Baixando informações das escolas...';
+                if(progressoFake === 60) statusText.innerText = 'Sincronizando banco de dados local...';
+                if(progressoFake === 80) statusText.innerText = 'Finalizando configurações...';
+            }
+        }, 150); 
+
+        try {
+            // 2. Faz a chamada REAL para o servidor
+            const response = await fetch('/quadro-aulas/api/executar_sincronizacao', { 
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+
+            if (response.ok) {
+                // 3. SE SUCESSO: Para o timer, pula para 100% e finaliza
+                clearInterval(timerVisual);
+                finalizarSucesso();
+            } else {
+                throw new Error("Erro no servidor");
+            }
+        } catch (error) {
+            // 4. SE ERRO: Mostra tela de falha
+            clearInterval(timerVisual);
+            mostrarErro();
+        }
+
+        function atualizarBarra(valor) {
+            barra.style.width = valor + '%';
+            textoPorcentagem.innerText = valor + '%';
+        }
+
+        function finalizarSucesso() {
+            atualizarBarra(100);
+            
+            // Troca a cor para verde independentemente do tema
+            barra.classList.remove('bg-blue-600', 'dark:bg-cyan-500');
+            barra.classList.add('bg-green-500');
+            textoPorcentagem.classList.remove('text-blue-600', 'dark:text-cyan-500');
+            textoPorcentagem.classList.add('text-green-500');
+            
+            statusTitle.innerText = "Tudo Pronto!";
+            statusText.innerText = "Sincronização concluída com sucesso!";
+            
+            document.getElementById('loading-spinner').classList.add('hidden');
+            document.getElementById('success-check').classList.remove('hidden');
+
+            // Redireciona após 1.5 segundos
+            setTimeout(() => {
+                window.location.href = '/quadro-aulas/step2';
+            }, 1500);
+        }
+
+        function mostrarErro() {
+            statusTitle.innerText = "Ops! Algo deu errado";
+            statusText.innerText = "Não foi possível completar a sincronização.";
+            
+            barra.classList.remove('bg-blue-600', 'dark:bg-cyan-500');
+            barra.classList.add('bg-red-500');
+            textoPorcentagem.classList.remove('text-blue-600', 'dark:text-cyan-500');
+            textoPorcentagem.classList.add('text-red-500');
+            
+            document.getElementById('loading-spinner').classList.add('hidden');
+            document.getElementById('error-container').classList.remove('hidden');
+        }
+    }
+
+    // Aguarda o carregamento do DOM para evitar erros de renderização
+    document.addEventListener('DOMContentLoaded', iniciarSincronizacao);
+</script>
+{% endblock %}

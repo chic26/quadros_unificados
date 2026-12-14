@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 1020px; margin: 24px auto; padding: 0 16px;">
+  <h2 style="color:#003366; margin-bottom: 6px;">Integração PostgreSQL / Neon — 3ª GRE</h2>
+  <p style="color:#444; margin-bottom: 18px;">
+    Dialeto ativo: <strong>{{ resumo.dialeto | upper }}</strong> •
+    Tabelas presentes: <strong>{{ resumo.total_presentes }}/{{ resumo.total_esperado }}</strong>
+    (arquivos <code>NEONconnectionStrings.txt</code>, <code>.env</code>, <code>instance/quadro_aulas_v01.db</code> e <code>instancedb/quadro_aulas_v01.db</code> preservados).
+  </p>
+
+  <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+    <form method="post" action="{{ url_for('integracao.sincronizar') }}">
+      <button type="submit" style="background:#198754;color:#fff;border:none;padding:10px 16px;border-radius:6px;cursor:pointer;font-weight:600;">
+        Sincronizar escolas e docentes (não destrutivo)
+      </button>
+    </form>
+    <a href="/quadro-aulas/" style="background:#003366;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:600;">
+      Abrir módulo Quadro de Aulas
+    </a>
+    <a href="{{ url_for('integracao.status') }}" style="background:#e9ecef;color:#212529;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:600;">
+      Ver JSON /integracao/status
+    </a>
+  </div>
+
+  <table style="width:100%; border-collapse:collapse; background:#fff; border:1px solid #dee2e6;">
+    <thead>
+      <tr style="background:#f1f3f5; text-align:left;">
+        <th style="padding:10px; border-bottom:1px solid #dee2e6;">Sistema de origem</th>
+        <th style="padding:10px; border-bottom:1px solid #dee2e6;">Tabela</th>
+        <th style="padding:10px; border-bottom:1px solid #dee2e6;">Status</th>
+        <th style="padding:10px; border-bottom:1px solid #dee2e6;">Registros</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in resumo.tabelas %}
+      <tr>
+        <td style="padding:9px 10px; border-bottom:1px solid #eee;">{{ t.grupo }}</td>
+        <td style="padding:9px 10px; border-bottom:1px solid #eee;"><code>{{ t.tabela }}</code></td>
+        <td style="padding:9px 10px; border-bottom:1px solid #eee;">
+          {% if t.presente %}
+            <span style="color:#198754;font-weight:600;">Ativa</span>
+          {% else %}
+            <span style="color:#dc3545;font-weight:600;">Ausente</span>
+          {% endif %}
+        </td>
+        <td style="padding:9px 10px; border-bottom:1px solid #eee;">{{ t.registros if t.registros is not none else '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

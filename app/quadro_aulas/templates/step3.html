@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="w-full max-w-7xl mx-auto py-6 space-y-6">
+
+    <div class="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-6 mb-8 overflow-hidden shadow-inner border border-gray-300 dark:border-white/5">
+        <div class="bg-blue-600 dark:bg-cyan-500 h-full flex items-center justify-center text-xs font-bold text-white transition-all duration-500 ease-out" style="width: 50%">
+            Passo 3/6: Turmas e Alunos
+        </div>
+    </div>
+
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 bg-white dark:bg-[#1e1e1e] p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 transition-colors">
+        <div>
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 dark:text-white flex items-center m-0">
+                <i class="fas fa-users text-blue-600 dark:text-cyan-500 mr-3"></i> Demanda de Turmas
+            </h2>
+            <p class="text-gray-600 dark:text-gray-400 mt-2 font-medium text-sm md:text-base m-0">{{ escola_nome }}</p>
+        </div>
+        <a href="/quadro-aulas/step3?refresh=true" class="w-full md:w-auto inline-flex items-center justify-center px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-800 dark:text-white text-sm font-semibold rounded-xl border border-gray-300 dark:border-gray-600 transition-colors shadow-sm">
+            <i class="fas fa-sync-alt mr-2"></i> Recarregar do Metabase
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        
+        <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-white/5 flex items-center gap-4 transition-colors">
+            <div class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-cyan-400 shadow-inner">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider m-0">Total de Turmas</p>
+                <p class="text-3xl font-black text-gray-800 dark:text-white leading-none mt-1 m-0" id="display-total-turmas">{{ dados.turmas|length }}</p>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-center">
+            <button type="button" onclick="addTurma()" class="w-full h-full min-h-[80px] md:h-auto py-4 px-6 bg-blue-600 hover:bg-blue-700 dark:bg-cyan-600 dark:hover:bg-cyan-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/30 flex items-center justify-center transition-all transform hover:scale-[1.02]">
+                <i class="fas fa-plus-circle mr-2 text-xl"></i> Adicionar Nova Turma
+            </button>
+        </div>
+
+        <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-white/5 flex items-center gap-4 transition-colors justify-start md:justify-end">
+            <div class="text-left md:text-right order-2 md:order-1">
+                <p class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider m-0">Total de Alunos</p>
+                <p class="text-3xl font-black text-green-600 dark:text-green-400 leading-none mt-1 m-0 transition-transform duration-200" id="display-total-alunos">{{ dados.total_alunos }}</p>
+            </div>
+            <div class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400 shadow-inner order-1 md:order-2">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST" action="/quadro-aulas/step3">
+        <div class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 overflow-hidden transition-colors duration-300">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[700px]">
+                    <thead class="bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm tracking-wider border-b border-gray-200 dark:border-gray-700">
+                        <tr>
+                            <th class="p-4 font-bold w-[45%]">Nome da Turma</th>
+                            <th class="p-4 font-bold w-[25%]">Turno</th>
+                            <th class="p-4 font-bold w-[20%] text-center">Qtd. Alunos</th>
+                            <th class="p-4 font-bold w-[10%] text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-turmas" class="divide-y divide-gray-200 dark:divide-gray-700">
+                        {% for turma in dados.turmas %}
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                            <td class="p-3">
+                                <input type="text" name="nomes[]" class="w-full px-4 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors input-nome-turma font-medium uppercase" value="{{ turma.nome }}" placeholder="Ex: 1º ANO A" required>
+                            </td>
+                            <td class="p-3">
+                                <select name="turnos[]" class="w-full px-4 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors input-turno-turma">
+                                    <option value="MANHÃ" {% if turma.turno == 'MANHÃ' %}selected{% endif %}>Manhã</option>
+                                    <option value="TARDE" {% if turma.turno == 'TARDE' %}selected{% endif %}>Tarde</option>
+                                    <option value="NOITE" {% if turma.turno == 'NOITE' %}selected{% endif %}>Noite</option>
+                                    <option value="INTEGRAL" {% if turma.turno == 'INTEGRAL' %}selected{% endif %}>Integral</option>
+                                    {% if turma.turno not in ['MANHÃ', 'TARDE', 'NOITE', 'INTEGRAL'] %}
+                                    <option value="{{ turma.turno }}" selected>{{ turma.turno }}</option>
+                                    {% endif %}
+                                </select>
+                            </td>
+                            <td class="p-3">
+                                <input type="number" name="qtds[]" class="w-full px-4 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors text-center font-bold text-lg input-qtd" value="{{ turma.qtd }}" min="0" required>
+                            </td>
+                            <td class="p-3 text-center">
+                                <button type="button" class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors" onclick="removerLinha(this)" title="Remover Turma">
+                                    <i class="fas fa-trash-alt text-lg"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr id="row-empty">
+                            <td colspan="4" class="text-center py-12 text-gray-500 dark:text-gray-400">
+                                <i class="fas fa-folder-open text-4xl mb-3 opacity-50 block"></i>
+                                <p class="font-medium">Nenhuma turma encontrada. Adicione uma nova turma clicando no botão acima.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="bg-gray-50 dark:bg-gray-900 p-4 border-t border-gray-200 dark:border-gray-700 flex flex-col-reverse md:flex-row justify-between gap-3 transition-colors">
+                <a href="/quadro-aulas/step2" class="w-full md:w-auto px-6 py-3 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-800 dark:text-white font-bold rounded-xl text-center transition-colors flex items-center justify-center">
+                    <i class="fas fa-arrow-left mr-2"></i> Voltar
+                </a>
+                <button type="submit" class="w-full md:w-auto px-8 py-3 bg-green-600 hover:bg-green-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-green-500/30 flex items-center justify-center transition-all transform hover:scale-[1.02]">
+                    <i class="fas fa-save mr-2"></i> Salvar e Continuar ao Passo 4
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Configurações e Elementos DOM
+    const DOM = {
+        tbody: document.getElementById('lista-turmas'),
+        totalTurmas: document.getElementById('display-total-turmas'),
+        totalAlunos: document.getElementById('display-total-alunos')
+    };
+
+    // Função "Tanque de Guerra" mantida integralmente
+    function formatarNomeTurma(nomeOriginal) {
+        if (!nomeOriginal) return '';
+        let nomeLimpo = nomeOriginal.toUpperCase().trim();
+
+        let serieEncontrada = '';
+        let letraEncontrada = '';
+
+        const matchSerie = nomeLimpo.match(/([1-9])\s*(?:º|O|ª|A)?\s*(ANO|S[EÉ]RIE)/);
+        
+        if (matchSerie) {
+            let numero = matchSerie[1];
+            let tipo = matchSerie[2];
+            if (tipo.startsWith('S')) {
+                serieEncontrada = numero + 'ª SÉRIE';
+            } else {
+                serieEncontrada = numero + 'º ANO';
+            }
+        }
+
+        if (serieEncontrada) {
+            let resto = nomeLimpo.replace(matchSerie[0], '');
+            const matchLetra = resto.match(/\b([A-Z])\b/);
+            
+            if (matchLetra) {
+                letraEncontrada = matchLetra[1];
+                return `${serieEncontrada} ${letraEncontrada}`;
+            } else {
+                let sufixo = resto.trim();
+                return sufixo ? `${serieEncontrada} ${sufixo}` : serieEncontrada;
+            }
+        }
+
+        return nomeLimpo;
+    }
+
+    function aplicarFormatacaoInput(input) {
+        input.value = formatarNomeTurma(input.value);
+    }
+
+    // Função para atualizar as badges do painel superior
+    function atualizarContadores() {
+        const linhas = DOM.tbody.querySelectorAll('tr:not(#row-empty)');
+        DOM.totalTurmas.innerText = linhas.length;
+
+        let totalSoma = 0;
+        const inputsQtd = DOM.tbody.querySelectorAll('input[name="qtds[]"]');
+        
+        inputsQtd.forEach(input => {
+            const valor = parseInt(input.value);
+            if (!isNaN(valor)) {
+                totalSoma += valor;
+            }
+        });
+
+        // Efeito visual sutil ao atualizar os números (funciona em ambos os temas)
+        DOM.totalAlunos.innerText = totalSoma;
+        DOM.totalAlunos.style.transform = 'scale(1.1)';
+        setTimeout(() => DOM.totalAlunos.style.transform = 'scale(1)', 150);
+    }
+
+    // Ordenação de turmas mantida integralmente
+    function ordenarTurmas() {
+        const rows = Array.from(DOM.tbody.querySelectorAll('tr:not(#row-empty)'));
+        if (rows.length === 0) return;
+
+        const ordemTurnos = { 'MANHÃ': 1, 'TARDE': 2, 'INTEGRAL': 3, 'NOITE': 4 };
+
+        rows.sort((a, b) => {
+            const turnoA = a.querySelector('.input-turno-turma').value.toUpperCase();
+            const turnoB = b.querySelector('.input-turno-turma').value.toUpperCase();
+            
+            const nomeA = a.querySelector('.input-nome-turma').value.toUpperCase();
+            const nomeB = b.querySelector('.input-nome-turma').value.toUpperCase();
+
+            const pesoA = ordemTurnos[turnoA] || 99;
+            const pesoB = ordemTurnos[turnoB] || 99;
+
+            if (pesoA !== pesoB) {
+                return pesoA - pesoB;
+            }
+
+            return nomeA.localeCompare(nomeB, 'pt-BR', { numeric: true });
+        });
+
+        rows.forEach(row => DOM.tbody.appendChild(row));
+    }
+
+    // Adição de linha atualizada para usar classes Tailwind
+    function addTurma() {
+        const emptyRow = document.getElementById('row-empty');
+        if (emptyRow) emptyRow.remove();
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors";
+        
+        tr.innerHTML = `
+            <td class="p-3">
+                <input type="text" name="nomes[]" class="w-full px-4 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors input-nome-turma font-medium uppercase" placeholder="Ex: 1º ANO A" required>
+            </td>
+            <td class="p-3">
+                <select name="turnos[]" class="w-full px-4 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors input-turno-turma">
+                    <option value="MANHÃ">Manhã</option>
+                    <option value="TARDE">Tarde</option>
+                    <option value="NOITE">Noite</option>
+                    <option value="INTEGRAL">Integral</option>
+                </select>
+            </td>
+            <td class="p-3">
+                <input type="number" name="qtds[]" class="w-full px-4 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors text-center font-bold text-lg input-qtd" value="0" min="0" required>
+            </td>
+            <td class="p-3 text-center">
+                <button type="button" class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors" onclick="removerLinha(this)" title="Remover Turma">
+                    <i class="fas fa-trash-alt text-lg"></i>
+                </button>
+            </td>
+        `;
+        
+        DOM.tbody.appendChild(tr);
+        
+        const novoInput = tr.querySelector('.input-nome-turma');
+        novoInput.focus();
+        novoInput.addEventListener('blur', function() { aplicarFormatacaoInput(this); });
+        
+        atualizarContadores();
+    }
+
+    // Remover linha e recriar o placeholder vazio com Tailwind
+    function removerLinha(btn) {
+        const linha = btn.closest('tr');
+        
+        linha.style.transition = 'opacity 0.2s';
+        linha.style.opacity = '0';
+        
+        setTimeout(() => {
+            linha.remove();
+            atualizarContadores();
+            
+            if (DOM.tbody.querySelectorAll('tr').length === 0) {
+                DOM.tbody.innerHTML = `
+                    <tr id="row-empty">
+                        <td colspan="4" class="text-center py-12 text-gray-500 dark:text-gray-400">
+                            <i class="fas fa-folder-open text-4xl mb-3 opacity-50 block"></i>
+                            <p class="font-medium">Nenhuma turma encontrada. Adicione uma nova turma clicando no botão acima.</p>
+                        </td>
+                    </tr>
+                `;
+            }
+        }, 200);
+    }
+
+    // Event Delegation
+    DOM.tbody.addEventListener('input', function(event) {
+        if (event.target && event.target.name === 'qtds[]') {
+            atualizarContadores();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.input-nome-turma').forEach(input => {
+            aplicarFormatacaoInput(input);
+            input.addEventListener('blur', function() { aplicarFormatacaoInput(this); });
+        });
+
+        ordenarTurmas();
+        atualizarContadores();
+    });
+</script>
+{% endblock %}

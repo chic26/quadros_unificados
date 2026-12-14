@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto w-full py-6">
+    
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition-colors">
+        <div>
+            <h2 class="text-2xl font-bold text-blue-600 dark:text-blue-400 flex items-center gap-2">
+                <i class="fas fa-search-location"></i> Quadro de Aulas Geral
+            </h2>
+            <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm md:text-base">
+                Consulte a lotação completa de um professor em toda a rede (Múltiplas Escolas).
+            </p>
+        </div>
+        <a href="{{ url_for('quadro_aulas.step4') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-semibold rounded-lg shadow-sm transition-colors text-sm">
+            <i class="fas fa-arrow-left"></i> Voltar à Escola
+        </a>
+    </div>
+
+    <div class="mb-10 w-full max-w-3xl mx-auto">
+        <form method="POST" action="{{ url_for('quadro_aulas.quadro_geral_professores') }}">
+            <div class="relative flex items-center shadow-md rounded-full group">
+                <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+                    <i class="fas fa-search text-gray-400 group-focus-within:text-blue-500 transition-colors"></i>
+                </div>
+                <input type="text" name="termo_busca" value="{{ termo_busca }}" required autofocus
+                    class="block w-full pl-12 pr-32 py-4 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-full text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-blue-500 dark:focus:border-blue-500 transition-colors text-lg" 
+                    placeholder="Digite o NOME ou MATRÍCULA do professor...">
+                <button type="submit" class="absolute right-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-full shadow transition-colors active:scale-95">
+                    Buscar
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% if termo_busca %}
+        {% if resultados %}
+            <h5 class="text-green-600 dark:text-green-400 font-semibold mb-6 flex items-center gap-2">
+                <i class="fas fa-check-circle"></i> Resultados encontrados para "{{ termo_busca }}"
+            </h5>
+            
+            {% for prof in resultados %}
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border-2 border-blue-100 dark:border-gray-700 mb-8 overflow-hidden transition-colors">
+                
+                <div class="bg-blue-50 dark:bg-gray-900 border-b border-blue-100 dark:border-gray-700 p-4 sm:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <h4 class="text-xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-gray-800 flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-sm border border-blue-200 dark:border-gray-600">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        {{ prof.nome }}
+                    </h4>
+                    <span class="bg-blue-600 text-white text-sm font-bold px-4 py-1.5 rounded-full shadow-sm">
+                        Matrícula: {{ prof.matricula }}
+                    </span>
+                </div>
+                
+                <div class="p-4 sm:p-6">
+                    <h5 class="text-lg font-medium text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 pb-3 mb-5">
+                        Total de Carga Horária na Rede: 
+                        <span class="font-extrabold text-2xl text-blue-600 dark:text-blue-400 ml-1">{{ prof.ch_total_rede }}h</span>
+                    </h5>
+                    
+                    <div class="space-y-6">
+                        {% for nome_escola, dados_escola in prof.escolas.items() %}
+                            <div class="bg-gray-50 dark:bg-gray-900/50 p-4 sm:p-5 rounded-xl border border-gray-200 dark:border-gray-700">
+                                
+                                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+                                    <h5 class="text-md font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
+                                        <i class="fas fa-school text-indigo-500"></i> {{ nome_escola }}
+                                    </h5>
+                                    <span class="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs font-bold px-3 py-1.5 rounded-md">
+                                        Soma na escola: {{ dados_escola.ch_escola }}h
+                                    </span>
+                                </div>
+
+                                {% if dados_escola.observacao %}
+                                <div class="bg-blue-50 dark:bg-indigo-900/20 border-l-4 border-blue-500 dark:border-indigo-500 text-blue-700 dark:text-indigo-300 p-3 mb-4 rounded-r-lg text-sm flex gap-2">
+                                    <i class="fas fa-comment-dots mt-0.5"></i>
+                                    <div><strong>Obs:</strong> {{ dados_escola.observacao }}</div>
+                                </div>
+                                {% endif %}
+
+                                {% if dados_escola.aulas %}
+                                    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
+                                        <table class="w-full text-sm text-left text-gray-600 dark:text-gray-300 whitespace-nowrap">
+                                            <thead class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 uppercase font-semibold text-center">
+                                                <tr>
+                                                    <th class="px-4 py-3 border-b dark:border-gray-700">Turno</th>
+                                                    <th class="px-4 py-3 border-b dark:border-gray-700">Série/Ano</th>
+                                                    <th class="px-4 py-3 border-b dark:border-gray-700">Turma</th>
+                                                    <th class="px-4 py-3 border-b dark:border-gray-700 text-left">Disciplina/Ambiente</th>
+                                                    <th class="px-4 py-3 border-b dark:border-gray-700">C.H. Semanal</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-center">
+                                                {% for aula in dados_escola.aulas %}
+                                                <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition-colors">
+                                                    <td class="px-4 py-2.5">{{ aula.turno }}</td>
+                                                    <td class="px-4 py-2.5">{{ aula.ano_serie }}</td>
+                                                    <td class="px-4 py-2.5 font-bold text-indigo-600 dark:text-indigo-400">{{ aula.turma_letra }}</td>
+                                                    <td class="px-4 py-2.5 text-left">{{ aula.disciplina }}</td>
+                                                    <td class="px-4 py-2.5 font-bold text-gray-800 dark:text-gray-100">{{ aula.ch_semanal }}h</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2 italic">
+                                        <i class="fas fa-exclamation-circle"></i> Professor cadastrado nesta escola, mas ainda sem aulas atribuídas no quadro.
+                                    </p>
+                                {% endif %}
+                                
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+            </div>
+            {% endfor %}
+
+        {% else %}
+            <div class="text-center py-16 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+                <i class="fas fa-search-minus text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+                <h3 class="text-xl font-bold text-gray-700 dark:text-gray-200 mb-2">Nenhum professor encontrado.</h3>
+                <p class="text-gray-500 dark:text-gray-400">
+                    Não encontramos registros para o termo <span class="font-bold text-gray-700 dark:text-gray-300">"{{ termo_busca }}"</span>. Verifique a ortografia ou a matrícula.
+                </p>
+            </div>
+        {% endif %}
+
+    {% else %}
+        <div class="text-center py-20 opacity-60">
+            <i class="fas fa-chalkboard-teacher text-7xl text-gray-400 dark:text-gray-600 mb-4"></i>
+            <h4 class="text-xl font-medium text-gray-500 dark:text-gray-400">
+                A pesquisa de professores aparecerá aqui.
+            </h4>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    
+    <title>Quadro de Aulas - 3ª GRE</title>
+
+    <script>
+        (async function() {
+            try {
+                const resposta = await fetch('/quadro-aulas/api/version?t=' + Date.now(), { cache: 'no-store' });
+                const data = await resposta.json();
+                const vServidor = data.versao;
+                const vLocal = localStorage.getItem('siage_versao_atual');
+                const vUrl = new URLSearchParams(window.location.search).get('v');
+
+                if (vServidor && (vServidor !== vLocal || vServidor !== vUrl)) {
+                    localStorage.setItem('siage_versao_atual', vServidor);
+                    if ('serviceWorker' in navigator) {
+                        const regs = await navigator.serviceWorker.getRegistrations();
+                        for (let reg of regs) await reg.unregister();
+                    }
+                    window.location.href = window.location.pathname + '?v=' + vServidor;
+                }
+            } catch (e) { console.log("Modo Offline"); }
+        })();
+    </script>
+
+    <link rel="manifest" href="{{ url_for('quadro_aulas.static', filename='manifest.json') }}?v={{ versao_cache }}">
+    <link rel="icon" href="{{ url_for('quadro_aulas.static', filename='favicon.png') }}" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+    
+    <style>
+        /* Ajustes Mobile iPhone */
+        input, select, textarea { font-size: 16px !important; }
+        
+        /* Switcher de Tema Estilizado */
+        .glass-switcher { 
+            background: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px; 
+            padding: 2px; 
+            display: flex; 
+            position: relative; 
+            width: 110px; 
+            height: 36px; 
+        }
+        .glass-slot { flex: 1; display: flex; align-items: center; justify-content: center; z-index: 2; cursor: pointer; }
+        .glass-icon { font-size: 1rem; color: rgba(255, 255, 255, 0.5); transition: 0.3s; }
+        .glass-active-button { 
+            position: absolute; top: 2px; left: 2px; width: 32px; height: 30px; 
+            background: rgba(255, 255, 255, 0.2); border-radius: 999px; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1; 
+        }
+        
+        html[data-theme="light"] .glass-active-button { transform: translateX(0); }
+        html[data-theme="system"] .glass-active-button { transform: translateX(37px); }
+        html[data-theme="dark"] .glass-active-button { transform: translateX(74px); }
+        html[data-theme="light"] label[for="theme-light"] .glass-icon,
+        html[data-theme="system"] label[for="theme-system"] .glass-icon,
+        html[data-theme="dark"] label[for="theme-dark"] .glass-icon { color: white; transform: scale(1.2); }
+
+        /* O BOTÃO X VERMELHO QUE VOCÊ QUERIA */
+        .btn-close-app {
+            width: 36px; height: 36px;
+            background-color: #ef4444; /* Vermelho vibrante */
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease;
+            border: 2px solid white;
+        }
+        .btn-close-app:active { transform: scale(0.9); background-color: #dc2626; }
+
+        input[type="radio"].theme-radio { display: none; }
+    </style>
+
+    <script>
+        (function() {
+            const theme = localStorage.getItem('color-theme') || 'system';
+            document.documentElement.setAttribute('data-theme', theme);
+            if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+</head>
+<body class="bg-gray-100 min-h-screen dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300 pb-10">
+    
+    <nav class="bg-blue-800 dark:bg-gray-950 text-white p-3 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            
+            <h1 class="text-lg font-bold flex items-center gap-2">
+                <i class="fas fa-chalkboard"></i>
+                <span class="hidden xs:inline">SIAGE</span>
+            </h1>
+            
+            <div class="flex items-center gap-4">
+                
+                <div class="glass-switcher">
+                    <div class="glass-active-button"></div>
+                    <input type="radio" name="theme-select" id="theme-light" value="light" class="theme-radio" onclick="setTheme('light')">
+                    <label for="theme-light" class="glass-slot"><span class="glass-icon">☀️</span></label>
+                    
+                    <input type="radio" name="theme-select" id="theme-system" value="system" class="theme-radio" onclick="setTheme('system')">
+                    <label for="theme-system" class="glass-slot"><span class="glass-icon">🖥️</span></label>
+                    
+                    <input type="radio" name="theme-select" id="theme-dark" value="dark" class="theme-radio" onclick="setTheme('dark')">
+                    <label for="theme-dark" class="glass-slot"><span class="glass-icon">🌙</span></label>
+                </div>
+
+                <a href="{{ url_for('quadro_aulas.logout') }}" class="btn-close-app" title="Sair / Início">
+                    <i class="fas fa-power-off" style="font-size: 1.1rem;"></i>
+                </a>
+                <!-- <a href="{{ url_for('quadro_aulas.logout') }}" class="btn-close-app" title="Sair / Início">
+                    <i class="fas fa-times"></i>
+                </a> -->
+
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto mt-4 p-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="p-4 mb-4 rounded-xl border flex items-center gap-3 {{ 'bg-green-100 text-green-700 border-green-300 dark:bg-green-900/30 dark:text-green-300' if category == 'success' else 'bg-red-100 text-red-700 border-red-300 dark:bg-red-900/30 dark:text-red-300' }}">
+                    <i class="fas {{ 'fa-check-circle' if category == 'success' else 'fa-exclamation-circle' }}"></i>
+                    <span class="text-sm font-medium">{{ message }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        function setTheme(theme) {
+            const html = document.documentElement;
+            html.setAttribute('data-theme', theme);
+            localStorage.setItem('color-theme', theme);
+            // No iPhone, o reload imediato é melhor para aplicar o tema no Tailwind
+            window.location.reload(); 
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('color-theme') || 'system';
+            if(document.getElementById(`theme-${savedTheme}`)) {
+                document.getElementById(`theme-${savedTheme}`).checked = true;
+            }
+        });
+    </script>
+</body>
+</html>

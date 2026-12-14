@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<div class="max-w-6xl mx-auto bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-xl shadow-lg mt-4 transition-colors duration-300 border border-gray-200 dark:border-gray-700">
+    
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-3">
+            <i class="fas fa-search text-blue-600 dark:text-blue-400"></i> Consulta de Professores
+        </h2>
+        
+        <a href="javascript:void(0)" onclick="window.close()" class="text-sm text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 font-medium cursor-pointer flex items-center gap-1 transition-colors px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30">
+            <i class="fas fa-times"></i> Fechar Janela
+        </a>
+    </div>
+
+    <form method="POST" id="form-busca" class="bg-gray-50 dark:bg-gray-900/50 p-5 rounded-xl border border-gray-200 dark:border-gray-700 mb-8 transition-colors shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            
+            <div>
+                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Série / Ano:</label>
+                <select name="serie" id="select-serie" class="appearance-none block w-full px-4 py-2.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white text-sm transition-colors cursor-pointer" required onchange="mudouSerie()">
+                    <option value="">Selecione...</option>
+                    {% for s in series %}
+                        <option value="{{ s }}" {{ 'selected' if s == f_serie }}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Turma:</label>
+                <select name="turma" id="select-turma" class="appearance-none block w-full px-4 py-2.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white text-sm transition-colors cursor-pointer" onchange="autoBuscar()">
+                    <option value="" class="font-bold text-blue-600 dark:text-blue-400">★ TODAS</option>
+                    {% for t in turmas_letras %}
+                        <option value="{{ t }}" {{ 'selected' if t == f_turma }}>Turma {{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Disciplina:</label>
+                <select name="disciplina" id="select-disciplina" class="appearance-none block w-full px-4 py-2.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white text-sm transition-colors cursor-pointer" onchange="autoBuscar()">
+                    <option value="" class="font-bold text-blue-600 dark:text-blue-400">★ TODAS</option>
+                    {% for d in disciplinas %}
+                        <option value="{{ d }}" {{ 'selected' if d == f_disc }}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg font-bold shadow-md active:scale-95 transition-all flex justify-center items-center gap-2">
+                <i class="fas fa-filter"></i> Filtrar
+            </button>
+        </div>
+    </form>
+
+    {% if busca_feita %}
+        <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+            
+            <h3 class="text-lg font-semibold mb-4 text-gray-700 dark:text-gray-200 flex flex-wrap items-center gap-2">
+                <i class="fas fa-list-ul text-gray-400"></i> Resultado para: 
+                <span class="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 px-2 py-1 rounded text-sm">{{ f_serie }}</span> 
+                
+                {% if f_turma %}
+                    <span class="text-gray-400">|</span> Turma <span class="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 px-2 py-1 rounded text-sm">{{ f_turma }}</span>
+                {% endif %}
+                
+                {% if f_disc %}
+                    <span class="text-gray-400">|</span> <span class="bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300 px-2 py-1 rounded text-sm">{{ f_disc }}</span>
+                {% endif %}
+            </h3>
+
+            {% if resultados %}
+                <div class="overflow-x-auto rounded-lg shadow ring-1 ring-black ring-opacity-5 border border-gray-200 dark:border-gray-700">
+                    <table class="w-full border-collapse bg-white dark:bg-gray-800 text-sm text-left">
+                        <thead class="bg-blue-50 dark:bg-gray-900 text-blue-900 dark:text-blue-300 uppercase font-bold">
+                            <tr>
+                                <th class="p-3 text-center border-b dark:border-gray-700">Turma</th>
+                                <th class="p-3 text-left border-b dark:border-gray-700">Disciplina</th>
+                                <th class="p-3 text-left border-b dark:border-gray-700">Professor(a)</th>
+                                <th class="p-3 text-center border-b dark:border-gray-700">Turno</th>
+                                <th class="p-3 text-center border-b dark:border-gray-700">C.H.</th>
+                                <th class="p-3 text-center border-b dark:border-gray-700">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            {% for r in resultados %}
+                            <tr class="transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                <td class="p-3 font-extrabold text-gray-800 dark:text-gray-100 text-center text-lg">{{ r.turma }}</td>
+                                <td class="p-3 font-semibold text-indigo-700 dark:text-indigo-400">{{ r.disciplina }}</td>
+                                <td class="p-3 text-gray-700 dark:text-gray-300">{{ r.professor }}</td>
+                                <td class="p-3 text-center text-gray-600 dark:text-gray-400">{{ r.turno }}</td>
+                                <td class="p-3 text-center font-bold text-gray-800 dark:text-gray-200">{{ r.ch }} h/a</td>
+                                <td class="p-3 text-center">
+                                    <a href="{{ url_for('quadro_aulas.step4_edit', matricula=r.matricula, origem='consulta') }}" target="_blank" 
+                                       class="inline-flex items-center justify-center gap-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 px-3 py-1.5 rounded-lg font-bold shadow-sm transition-colors text-xs w-full sm:w-auto">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 text-yellow-700 dark:text-yellow-400 p-4 rounded-lg flex items-center gap-3 shadow-sm" role="alert">
+                    <i class="fas fa-exclamation-triangle text-xl"></i>
+                    <p class="font-bold">Nenhum registro encontrado para estes filtros.</p>
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="text-center py-16 text-gray-400 dark:text-gray-500 flex flex-col items-center justify-center">
+            <i class="fas fa-hand-pointer text-4xl mb-4 opacity-50"></i>
+            <p class="text-lg font-medium">Selecione a Série acima para iniciar a consulta.</p>
+        </div>
+    {% endif %}
+
+</div>
+
+<script>
+    function mudouSerie() {
+        // Quando muda a série, volta Turma e Disciplina para "Todas"
+        // para evitar filtros quebrados (ex: Turma C que não existe nessa série)
+        document.getElementById('select-turma').value = "";
+        document.getElementById('select-disciplina').value = "";
+        
+        autoBuscar();
+    }
+
+    function autoBuscar() {
+        const form = document.getElementById('form-busca');
+        const serie = document.getElementById('select-serie').value;
+        
+        if (serie) {
+            // Mostra um feedback visual de carregamento rápido (opcional)
+            document.body.style.cursor = 'wait';
+            form.submit();
+        } else {
+            window.location.href = "{{ url_for('quadro_aulas.step4') }}";
+        }
+    }
+</script>
+{% endblock %}

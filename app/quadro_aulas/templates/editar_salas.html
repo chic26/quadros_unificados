@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="w-full max-w-[98%] mx-auto py-4 space-y-6">
+
+    <div class="bg-white dark:bg-[#1e1e1e] p-5 md:p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 transition-colors duration-300">
+        <h4 class="text-xl font-bold text-gray-800 dark:text-white flex items-center m-0">
+            <div class="bg-blue-100 dark:bg-blue-900/50 p-2.5 rounded-xl mr-4 shadow-inner">
+                <i class="fas fa-ruler-combined text-blue-600 dark:text-cyan-500"></i>
+            </div>
+            Editando: {{ categoria if categoria else 'Todas as Salas' }}
+        </h4>
+        <div class="flex items-center gap-3 w-full md:w-auto">
+            <span class="hidden md:inline-block px-4 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full text-sm font-bold border border-gray-200 dark:border-gray-700 shadow-sm truncate max-w-[200px]">
+                {{ escola.nome }}
+            </span>
+            <a href="/quadro-aulas/step2" class="flex-1 md:flex-none text-center px-4 py-2 bg-gray-600 hover:bg-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 text-white text-sm font-bold rounded-xl shadow-md transition-colors flex items-center justify-center">
+                <i class="fas fa-arrow-left mr-2"></i> Voltar
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-300 px-5 py-3 rounded-xl shadow-sm flex items-center transition-colors">
+        <i class="fas fa-check-circle mr-3 text-xl"></i>
+        <span class="text-sm md:text-base"><strong>Dados importados do SIAGE:</strong> As medidas abaixo vieram direto do sistema.</span>
+    </div>
+
+    <form method="POST" id="formSalas" class="bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-md border border-gray-200 dark:border-white/5 flex flex-col overflow-hidden transition-colors duration-300">
+        
+        <div class="overflow-x-auto max-h-[65vh]">
+            <table class="w-full text-left border-collapse min-w-[1000px] relative">
+                <thead class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm tracking-wider sticky top-0 z-10 shadow-sm">
+                    <tr>
+                        <th class="p-3 border-b dark:border-gray-700 min-w-[200px] font-bold text-center">Nome da Sala / Tipo</th>
+                        <th class="p-3 border-b dark:border-gray-700 min-w-[250px] font-bold text-center">Características / Observação</th>
+                        <th class="p-3 border-b dark:border-gray-700 w-[100px] font-bold text-center">Largura (m)</th>
+                        <th class="p-3 border-b dark:border-gray-700 w-[20px] text-center"></th>
+                        <th class="p-3 border-b dark:border-gray-700 w-[100px] font-bold text-center">Comp. (m)</th>
+                        <th class="p-3 border-b dark:border-gray-700 w-[100px] font-bold text-center bg-gray-200 dark:bg-gray-700">Área (m²)</th>
+                        <th class="p-3 border-b dark:border-gray-700 w-[100px] font-bold text-center bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-400">Fator</th>
+                        <th class="p-3 border-b dark:border-gray-700 w-[120px] font-bold text-center bg-green-600 dark:bg-green-700 text-white">Capacidade</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for sala in salas %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                        <input type="hidden" name="sala_id[]" value="{{ sala.id }}">
+                        
+                        <td class="p-3 align-middle">
+                            <div class="font-bold text-gray-900 dark:text-white">{{ sala.nome }}</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mt-0.5">{{ sala.tipo }}</div>
+                        </td>
+                        
+                        <td class="p-3 align-middle">
+                            <input type="text" name="observacao[]" 
+                                class="w-full px-3 py-1.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none text-sm transition-colors"
+                                value="{{ sala.observacao or '' }}" placeholder="Ex: Ar-condicionado, Depósito...">
+                        </td>
+                        
+                        <td class="p-3 align-middle">
+                            <input type="number" step="0.01" name="largura[]" 
+                                class="w-full px-2 py-1.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none text-center font-mono input-largura transition-colors"
+                                value="{{ '%.2f'|format(sala.largura) }}" oninput="calcular(this)">
+                        </td>
+                        
+                        <td class="p-3 align-middle text-center text-gray-400 dark:text-gray-500 text-sm font-bold">x</td>
+                        
+                        <td class="p-3 align-middle">
+                            <input type="number" step="0.01" name="comprimento[]" 
+                                class="w-full px-2 py-1.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none text-center font-mono input-comprimento transition-colors"
+                                value="{{ '%.2f'|format(sala.comprimento) }}" oninput="calcular(this)">
+                        </td>
+                        
+                        <td class="p-3 align-middle text-center bg-gray-50 dark:bg-gray-800/80 font-mono font-bold text-gray-700 dark:text-gray-300">
+                            <span class="span-area">{{ '%.2f'|format(sala.area)|replace('.',',') }}</span>
+                        </td>
+                        
+                        <td class="p-3 align-middle bg-yellow-50/50 dark:bg-yellow-900/10">
+                            <input type="number" step="0.1" name="fator[]" 
+                                class="w-full px-2 py-1.5 bg-yellow-100 dark:bg-yellow-900/50 border border-yellow-300 dark:border-yellow-700 rounded-lg text-yellow-900 dark:text-yellow-300 font-bold focus:ring-2 focus:ring-yellow-500 outline-none text-center input-fator-val transition-colors"
+                                value="{{ sala.fator }}" oninput="calcular(this)">
+                        </td>
+                        
+                        <td class="p-3 align-middle text-center bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400">
+                            <div class="flex flex-col items-center justify-center">
+                                <span class="span-capacidade text-xl font-bold leading-none">{{ sala.capacidade_alunos }}</span>
+                                <span class="text-[0.65rem] uppercase tracking-wider font-semibold mt-1">alunos</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-10 text-gray-500 dark:text-gray-400 font-medium">
+                            <i class="fas fa-search mb-2 text-2xl opacity-50 block"></i>
+                            Nenhuma sala encontrada nesta categoria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="bg-gray-50 dark:bg-gray-900 p-4 border-t border-gray-200 dark:border-gray-700 flex flex-col-reverse md:flex-row justify-end gap-3 transition-colors">
+            <a href="/quadro-aulas/step2" class="w-full md:w-auto px-6 py-2.5 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-white font-semibold rounded-xl text-center transition-colors">
+                Cancelar
+            </a>
+            <button type="submit" class="w-full md:w-auto px-8 py-2.5 bg-blue-600 hover:bg-blue-700 dark:bg-cyan-600 dark:hover:bg-cyan-700 text-white font-bold rounded-xl shadow-md shadow-blue-500/30 flex items-center justify-center transition-all transform hover:scale-[1.02]">
+                <i class="fas fa-save mr-2"></i> SALVAR ALTERAÇÕES
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // A lógica matemática em JavaScript foi mantida e funciona em tempo real com as novas classes
+    function parseLocalFloat(val) {
+        if (!val) return 0;
+        return parseFloat(val);
+    }
+
+    function calcular(elemento) {
+        const tr = elemento.closest('tr');
+        
+        const larguraInput = tr.querySelector('.input-largura');
+        const compInput = tr.querySelector('.input-comprimento');
+        const fatorInput = tr.querySelector('.input-fator-val');
+        
+        const areaSpan = tr.querySelector('.span-area');
+        const capSpan = tr.querySelector('.span-capacidade');
+        
+        const L = parseLocalFloat(larguraInput.value);
+        const C = parseLocalFloat(compInput.value);
+        let F = parseLocalFloat(fatorInput.value);
+        
+        // Proteção contra divisão por zero ou valor muito baixo
+        if (F <= 0.1) F = 1.4; 
+        
+        const area = L * C;
+        const capacidade = Math.floor(area / F);
+        
+        areaSpan.textContent = area.toFixed(2).replace('.', ',');
+        capSpan.textContent = capacidade;
+    }
+</script>
+{% endblock %}

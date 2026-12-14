@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Quadro Oficial</title>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin-top: 6.5cm;
+            margin-bottom: 1.5cm;
+            margin-left: 1.5cm;
+            margin-right: 1.5cm;
+            
+            @frame header_frame {
+                -pdf-frame-content: header_content;
+                left: 1.5cm; right: 1.5cm; top: 1.0cm; height: 5.0cm;
+            }
+            
+            @frame footer_frame {
+                -pdf-frame-content: footer_content;
+                left: 1.5cm; right: 1.5cm; bottom: 0.5cm; height: 1.0cm;
+            }
+        }
+        
+        body { font-family: 'Times New Roman', Times, serif; color: #000; font-size: 11px; }
+        
+        .title1 { text-align: center; font-size: 16px; font-weight: bold; text-transform: uppercase; margin-bottom: 15px; }
+        .title2 { text-align: center; font-size: 12px; font-weight: bold; background-color: #e0e0e0; padding: 4px; border: 1px solid #000; margin-top: 15px; margin-bottom: 5px; text-transform: uppercase; }
+        
+        .table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        
+        /* Padding reduzido para 4px para um visual mais limpo */
+        .table th, .table td {
+            border: 1px solid #000;
+            text-align: center;
+            vertical-align: middle;
+            padding: 4px;
+            line-height: 1.2;
+        }
+        .table th { background-color: #f2f2f2; font-weight: bold; }
+        
+        .text-left { text-align: left !important; }
+        .nao-quebrar { page-break-inside: avoid; }
+    </style>
+</head>
+<body>
+    <div id="header_content" style="text-align: center;">
+        <img src="logo/logo_seepb3gre.png" style="height: 150px; margin-bottom: 10px;">
+        <h2 style="font-size: 14px; margin: 0; padding: 0;">SECRETARIA DE ESTADO DA EDUCAÇÃO - 3ª GRE</h2>
+    </div>
+    
+    <div id="footer_content" style="text-align: right; font-size: 9px; color: #666;">
+        Página <pdf:pagenumber> de <pdf:pagecount>
+    </div>
+    
+    <div>
+        <h1 class="title1">QUADRO DE AULAS DE {{ ano }}</h1>
+        
+        <h2 class="title2">DADOS DA ESCOLA</h2>
+        <table class="table" width="100%">
+            <tr>
+                <th width="15%">GRE</th>
+                <td width="35%">3ª GRE</td>
+                <th width="15%">UTE</th>
+                <td width="35%">{{ escola.ute }}</td>
+            </tr>
+            <tr><th>ESCOLA</th><td colspan="3">{{ escola.nome }}</td></tr>
+            <tr><th>ENDEREÇO</th><td colspan="3">{{ escola.endereco|default('N/A', true) }} Nº {{ escola.numero|default('S/N', true) }} - {{ escola.municipio|default('N/A', true) }} (Zona {{ escola.zona if escola.zona else 'URBANA' }})</td></tr>
+            <tr><th>TELEFONE</th><td colspan="3">{{ escola.telefone_escola if escola.telefone_escola else escola.telefone|default('Não informado', true) }}</td></tr>
+        </table>
+        
+        <h2 class="title2">INFRAESTRUTURA</h2>
+        <table class="table" width="100%">
+            <thead>
+                <tr>
+                    <th width="75%" class="text-left">Categoria da Sala</th>
+                    <th width="25%">Quantidade</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td class="text-left">📘 Salas de Aula (Pedagógica)</td><td>{{ infra.pedagogica }}</td></tr>
+                <tr><td class="text-left">🧪 Laboratórios e AEE</td><td>{{ infra.laboratorio }}</td></tr>
+                <tr><td class="text-left">🏢 Administrativo</td><td>{{ infra.admin }}</td></tr>
+                <tr><td class="text-left">📦 Diversos</td><td>{{ infra.diversos }}</td></tr>
+            </tbody>
+        </table>
+        
+        <h2 class="title2">CORPO DIRETIVO</h2>
+        <table class="table" width="100%">
+            <thead>
+                <tr>
+                    <th width="18%">Cargo</th>
+                    <th width="28%">Nome</th>
+                    <th width="11%">Matrícula</th>
+                    <th width="15%">Telefone</th>
+                    <th width="28%">E-mail</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dir in diretivo %}
+                <tr>
+                    <td>{{ dir.get('cargo', dir.get('CARGO', '')) | upper }}</td>
+                    <td class="text-left">{{ dir.get('nome', dir.get('NOME', '')) }}</td>
+                    <td>{{ dir.get('matricula', dir.get('MATRICULA', '')) }}</td>
+                    <td>{{ dir.get('telefone', dir.get('TELEFONE', '')) }}</td>
+                    <td class="text-left">{{ dir.get('email', dir.get('EMAIL', '')) }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">Sem registros diretivos.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <pdf:nextpage />
+    
+    <div>
+        <h2 class="title2">DEMANDA DE TURMAS E ALUNOS</h2>
+        <table class="table" width="100%">
+            <thead>
+                <tr>
+                    <th width="15%">Turno</th>
+                    <th width="70%">Descrição da Turma (Etapa, Ano/Série e Nome)</th>
+                    <th width="15%">Alunos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set total_alunos = namespace(value=0) %}
+                {% for t in turmas %}
+                    {% set qtd = t.get('qtd', 0) %}
+                    {% set total_alunos.value = total_alunos.value + (qtd|int if qtd else 0) %}
+                    <tr>
+                        <td>{{ t.get('turno', '') }}</td>
+                        <td>{{ t.get('nome', '') }}</td>
+                        <td>{{ qtd }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="3">Sem registros de turmas.</td></tr>
+                {% endfor %}
+                
+                {% if turmas %}
+                <tr>
+                    <th colspan="2">TOTAL DE TURMAS: {{ turmas|length }} | TOTAL DE ALUNOS:</th>
+                    <th>{{ total_alunos.value }}</th>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% for p in professores %}
+    <pdf:nextpage />
+    <div>
+        <h2 class="title2">QUADRO DO PROFESSOR(A)</h2>
+        
+        <table class="table" width="100%">
+            <tr><th width="12%">MATRÍCULA</th><td colspan="3" width="88%">{{ p.matricula }}</td></tr>
+            <tr><th>NOME</th><td colspan="3">{{ p.nome }}</td></tr>
+            <tr><th>FORMAÇÃO</th><td colspan="3">{{ p.disciplina }}</td></tr>
+            <tr><th width="12%">E-MAIL</th><td width="55%">{{ p.email }}</td><th width="13%">CONTATO</th><td width="20%">{{ p.contato }}</td></tr>
+        </table>
+        
+        <h3 style="text-align: center; font-size: 13px; margin-top: 15px; margin-bottom: 5px; text-transform: uppercase;">AULAS ATRIBUÍDAS</h3>
+        
+        <table class="table" width="100%">
+            <thead>
+                <tr>
+                    <th width="12%">Turno</th>
+                    <th width="15%">Ano / Série</th>
+                    <th width="15%">Turma(s)</th>
+                    <th width="48%">Disciplina</th>
+                    <th width="10%">C.H.</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set total_ch = namespace(value=0) %}
+                
+                {% for aula in p.aulas %}
+                    {% set ch = aula.ch_semanal|int if aula.ch_semanal else 0 %}
+                    {% set total_ch.value = total_ch.value + ch %}
+                    <tr>
+                        <td>{{ aula.turno }}</td>
+                        <td>{{ aula.ano_serie if aula.ano_serie else aula.ano }}</td>
+                        <td><strong>{{ aula.turma_letra or aula.turma or '-' }}</strong></td>
+                        <td>{{ aula.disciplina }}</td>
+                        <td>{{ ch }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" style="height: 30px; color: #555;">Nenhuma aula registrada ou Carga Horária Incompleta</td></tr>
+                {% endfor %}
+                
+                {% if p.aulas %}
+                <tr>
+                    <th colspan="4">TOTAL DE CARGA HORÁRIA ATRIBUÍDA:</th>
+                    <th style="font-size: 13px;">{{ total_ch.value }}</th>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+        
+        <div class="nao-quebrar" style="margin-top: 80px;">
+            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                    <td width="100%" style="text-align: center; border: none;">
+                        <div style="border-top: 1px solid #000; width: 60%; margin: 0 auto; padding-top: 5px;">
+                            <strong>{{ p.nome }}</strong><br>
+                            <span style="font-size: 10px;">Assinatura do(a) Professor(a)</span>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+    
+    <pdf:nextpage />
+    
+    <div>
+        <h2 class="title2">QUADRO DO PESSOAL DE APOIO</h2>
+        
+        <table class="table" style="width: 100%;">
+            <thead>
+                <tr>
+                    <th width="15%">Matrícula</th>
+                    <th width="36%">Nome</th>
+                    <th width="25%">Função</th>
+                    <th width="8%">M</th>
+                    <th width="8%">T</th>
+                    <th width="8%">N</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pessoa in apoio %}
+                <tr>
+                    <td width="15%">{{ pessoa.get('matricula', pessoa.get('MATRICULA', '')) }}</td>
+                    <td width="36%" class="text-left" style="word-wrap: break-word;">{{ pessoa.get('nome', pessoa.get('NOME', '')) }}</td>
+                    <td width="25%">{{ pessoa.get('funcao', pessoa.get('FUNCAO', '')) }}</td>
+                    <td width="8%" style="text-align: center;">{{ pessoa.get('turno_m', '') }}</td>
+                    <td width="8%" style="text-align: center;">{{ pessoa.get('turno_t', '') }}</td>
+                    <td width="8%" style="text-align: center;">{{ pessoa.get('turno_n', '') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td width="15%" style="height: 20px;"></td>
+                    <td width="36%"></td>
+                    <td width="25%"></td>
+                    <td width="8%"></td>
+                    <td width="8%"></td>
+                    <td width="8%"></td>
+                </tr>
+                <tr><td style="height: 20px;"></td><td></td><td></td><td></td><td></td><td></td></tr>
+                <tr><td style="height: 20px;"></td><td></td><td></td><td></td><td></td><td></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<div class="max-w-5xl mx-auto bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-xl shadow-lg mt-4 transition-colors duration-300">
+    <h2 class="text-2xl font-bold text-center text-gray-800 dark:text-gray-100 mb-6">Quadro de Pessoal de Apoio</h2>
+
+    <form method="POST">
+        <div class="overflow-x-auto mb-6 rounded-lg shadow ring-1 ring-black ring-opacity-5">
+            <table class="w-full border-collapse bg-white dark:bg-gray-800 text-sm text-left">
+                <thead class="bg-blue-800 dark:bg-gray-900 text-white uppercase font-bold">
+                    <tr>
+                        <th class="p-4 border-b dark:border-gray-700 text-center">Matrícula</th>
+                        <th class="p-4 border-b dark:border-gray-700 text-center">Nome</th>
+                        <th class="p-4 border-b dark:border-gray-700 text-center">Função</th>
+                        <th class="p-4 border-b dark:border-gray-700 text-center" title="Manhã">M</th>
+                        <th class="p-4 border-b dark:border-gray-700 text-center" title="Tarde">T</th>
+                        <th class="p-4 border-b dark:border-gray-700 text-center" title="Noite">N</th>
+                        <th class="p-4 border-b dark:border-gray-700 text-center">Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-apoio" class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for pessoa in equipe %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                        <td class="p-3 text-center">
+                            <input type="text" name="matricula[]" value="{{ pessoa.matricula }}" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                        </td>
+                        <td class="p-3 text-center">
+                            <input type="text" name="nome[]" value="{{ pessoa.nome }}" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                        </td>
+                        <td class="p-3 text-center">
+                            <input type="text" name="funcao[]" value="{{ pessoa.funcao }}" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                        </td>
+                        
+                        <td class="p-3 text-center">
+                            <input type="hidden" name="turno_m[]" value="{{ pessoa.turno_m }}">
+                            <input type="checkbox" {% if pessoa.turno_m == 'X' %}checked{% endif %} onchange="this.previousElementSibling.value = this.checked ? 'X' : ''" class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 dark:bg-gray-700 dark:border-gray-600 cursor-pointer accent-blue-600">
+                        </td>
+                        <td class="p-3 text-center">
+                            <input type="hidden" name="turno_t[]" value="{{ pessoa.turno_t }}">
+                            <input type="checkbox" {% if pessoa.turno_t == 'X' %}checked{% endif %} onchange="this.previousElementSibling.value = this.checked ? 'X' : ''" class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 dark:bg-gray-700 dark:border-gray-600 cursor-pointer accent-blue-600">
+                        </td>
+                        <td class="p-3 text-center">
+                            <input type="hidden" name="turno_n[]" value="{{ pessoa.turno_n }}">
+                            <input type="checkbox" {% if pessoa.turno_n == 'X' %}checked{% endif %} onchange="this.previousElementSibling.value = this.checked ? 'X' : ''" class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 dark:bg-gray-700 dark:border-gray-600 cursor-pointer accent-blue-600">
+                        </td>
+                        
+                        <td class="p-3 text-center">
+                            <button type="button" onclick="removerLinha(this)" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded text-xs font-bold transition-all shadow-sm active:scale-95">Lixeira</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <button type="button" onclick="adicionarLinha()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold transition-all shadow-md active:scale-95 mb-6">
+            + Adicionar Funcionário
+        </button>
+        
+        <div class="flex flex-col sm:flex-row justify-between items-center mt-6 pt-6 border-t border-gray-200 dark:border-gray-700 gap-4">
+            <a href="{{ url_for('quadro_aulas.step4') }}" class="w-full sm:w-auto text-center bg-gray-500 hover:bg-gray-600 text-white px-5 py-2.5 rounded-lg font-bold transition-all shadow-md active:scale-95">
+                <i class="fas fa-arrow-left mr-2"></i> Voltar
+            </a>
+            <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-bold transition-all shadow-md active:scale-95">
+                    <i class="fas fa-save mr-2"></i> Salvar Quadro
+                </button>
+                <a href="{{ url_for('quadro_aulas.step6') }}" class="w-full sm:w-auto text-center bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-lg font-bold transition-all shadow-md active:scale-95">
+                    <i class="fas fa-file-pdf mr-2"></i> Ir para o PDF
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function adicionarLinha() {
+        const tbody = document.getElementById('tbody-apoio');
+        const tr = document.createElement('tr');
+        
+        // Classes Tailwind para a nova linha (idênticas às do loop Jinja)
+        tr.className = "hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors";
+        
+        tr.innerHTML = `
+            <td class="p-3 text-center">
+                <input type="text" name="matricula[]" placeholder="Ex: 179.070-6" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+            </td>
+            <td class="p-3 text-center">
+                <input type="text" name="nome[]" placeholder="Nome Completo" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+            </td>
+            <td class="p-3 text-center">
+                <input type="text" name="funcao[]" placeholder="Ex: PORTEIRO" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+            </td>
+            
+            <td class="p-3 text-center">
+                <input type="hidden" name="turno_m[]" value="">
+                <input type="checkbox" onchange="this.previousElementSibling.value = this.checked ? 'X' : ''" class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 dark:bg-gray-700 dark:border-gray-600 cursor-pointer accent-blue-600">
+            </td>
+            <td class="p-3 text-center">
+                <input type="hidden" name="turno_t[]" value="">
+                <input type="checkbox" onchange="this.previousElementSibling.value = this.checked ? 'X' : ''" class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 dark:bg-gray-700 dark:border-gray-600 cursor-pointer accent-blue-600">
+            </td>
+            <td class="p-3 text-center">
+                <input type="hidden" name="turno_n[]" value="">
+                <input type="checkbox" onchange="this.previousElementSibling.value = this.checked ? 'X' : ''" class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 dark:bg-gray-700 dark:border-gray-600 cursor-pointer accent-blue-600">
+            </td>
+            
+            <td class="p-3 text-center">
+                <button type="button" onclick="removerLinha(this)" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded text-xs font-bold transition-all shadow-sm active:scale-95">Lixeira</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function removerLinha(botao) {
+        botao.closest('tr').remove();
+    }
+
+    // Se não tiver nenhum salvo, já adiciona uma linha em branco pro usuário começar
+    window.onload = function() {
+        if(document.getElementById('tbody-apoio').children.length === 0) {
+            adicionarLinha();
+        }
+    }
+</script>
+{% endblock %}

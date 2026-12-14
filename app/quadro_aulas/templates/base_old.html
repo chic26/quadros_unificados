@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quadro de Aulas - 3ª GRE</title>
+    
+    <link rel="manifest" href="{{ url_for('quadro_aulas.static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#212529">
+    <link rel="icon" href="{{ url_for('quadro_aulas.static', filename='favicon.png') }}" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    
+    <style>
+        /* GLASS SWITCHER - Visual de Botão Sólido */
+        .glass-switcher {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            padding: 4px;
+            display: flex;
+            position: relative;
+            width: 126px;
+            height: 42px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1), 0 5px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            user-select: none;
+        }
+        .glass-slot {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            cursor: pointer;
+        }
+        .glass-icon {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.4);
+            transition: color 0.3s ease, transform 0.2s ease;
+        }
+        .glass-active-button {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 38px;
+            height: 34px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            transition: all 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            z-index: 1;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.1), 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        /* Posições do Botão de Tema */
+        html[data-theme="light"] .glass-active-button { transform: translateX(0); }
+        html[data-theme="system"] .glass-active-button { transform: translateX(40px); }
+        html[data-theme="dark"] .glass-active-button { transform: translateX(80px); }
+        /* Cor dos ícones quando ativos */
+        html[data-theme="light"] label[for="theme-light"] .glass-icon,
+        html[data-theme="system"] label[for="theme-system"] .glass-icon,
+        html[data-theme="dark"] label[for="theme-dark"] .glass-icon {
+            color: #ffffff;
+            transform: scale(1.1);
+        }
+        input[type="radio"].theme-radio { display: none; }
+    </style>
+    
+    <script>
+        (function() {
+            const theme = localStorage.getItem('color-theme') || 'system';
+            document.documentElement.setAttribute('data-theme', theme);
+            if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300">
+    
+    <nav class="bg-blue-800 dark:bg-gray-950 text-white p-4 shadow-md transition-colors duration-300">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <i class="fas fa-chalkboard"></i> Quadro de Aulas
+            </h1>
+            <div class="flex items-center space-x-4">
+                <div class="glass-switcher" title="Alternar Tema">
+                    <div class="glass-active-button"></div>
+                    <input type="radio" name="theme-select" id="theme-light" value="light" class="theme-radio" onclick="setTheme('light')">
+                    <label for="theme-light" class="glass-slot">
+                        <span class="glass-icon">☀️</span>
+                    </label>
+                    <input type="radio" name="theme-select" id="theme-system" value="system" class="theme-radio" onclick="setTheme('system')">
+                    <label for="theme-system" class="glass-slot">
+                        <span class="glass-icon">🖥️</span>
+                    </label>
+                    <input type="radio" name="theme-select" id="theme-dark" value="dark" class="theme-radio" onclick="setTheme('dark')">
+                    <label for="theme-dark" class="glass-slot">
+                        <span class="glass-icon">🌙</span>
+                    </label>
+                </div>
+                {% if session.get('inep') %}
+                <a href="{{ url_for('quadro_aulas.logout') }}" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-sm font-bold transition-all shadow-md flex items-center gap-2">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto mt-8 p-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-6 space-y-3">
+                {% for category, message in messages %}
+                    <div class="p-4 rounded-xl shadow-sm border flex items-center gap-3 {{ 'bg-green-100 text-green-700 border-green-300 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800' if category == 'success' else 'bg-red-100 text-red-700 border-red-300 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800' }}">
+                        <i class="fas {{ 'fa-check-circle' if category == 'success' else 'fa-exclamation-circle' }} text-lg"></i>
+                        <span class="font-medium">{{ message }}</span>
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        // Função de troca de tema
+        function setTheme(theme) {
+            const html = document.documentElement;
+            html.setAttribute('data-theme', theme);
+            localStorage.setItem('color-theme', theme);
+            if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+        }
+
+        // Seleciona o botão de tema correto ao carregar a página
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('color-theme') || 'system';
+            const radio = document.getElementById(`theme-${savedTheme}`);
+            if(radio) radio.checked = true;
+        });
+
+        // --- SISTEMA 100% AUTOMÁTICO DE QUEBRA DE CACHE ---
+        // A variável {{ versao_cache }} é injetada pelo Python a cada Restart
+        const versaoServidor = "{{ versao_cache }}";
+        const versaoNavegador = localStorage.getItem('siage_versao_atual');
+
+        // Se a versão do servidor for diferente da que o navegador lembra, força atualização
+        if (versaoServidor !== versaoNavegador) {
+            console.log("🔄 Nova versão detectada! Limpando cache antigo...");
+            
+            // Atualiza a memória do navegador para a nova versão
+            localStorage.setItem('siage_versao_atual', versaoServidor);
+            
+            // Força a remoção de qualquer Service Worker (fantasma) que esteja travando o visual
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                    for(let registration of registrations) {
+                        registration.unregister();
+                    }
+                });
+            }
+            
+            // Força a página a recarregar diretamente do servidor
+            window.location.reload(true);
+        }
+
+        // --- REGISTRO DO APP (PWA) COM AUTO-REFRESH ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // Usa a variável automática para registrar o arquivo sw.js
+                navigator.serviceWorker.register('/sw.js?v={{ versao_cache }}').then(reg => {
+                    reg.addEventListener('updatefound', () => {
+                        const newWorker = reg.installing;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                console.log('✅ Nova versão do App instalada em segundo plano.');
+                            }
+                        });
+                    });
+                }).catch(err => console.log('❌ Erro ao registrar SW:', err));
+            });
+
+            // Escuta a troca do Service Worker para dar o REFRESH automático na tela
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!refreshing) {
+                    window.location.reload();
+                    refreshing = true;
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# Usa uma versão leve do Python
+FROM python:3.10-slim
+
+# Instala as ferramentas do sistema (Chrome, PDFKit, etc)
+RUN apt-get update && apt-get install -y \
+    wget \
+    gnupg2 \
+    unzip \
+    wkhtmltopdf \
+    libpq-dev \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instala o Google Chrome para o Selenium funcionar
+RUN wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add - \
+    && sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google-chrome.list' \
+    && apt-get update \
+    && apt-get install -y google-chrome-stable \
+    && rm -rf /var/lib/apt/lists/*
+
+# Configura o diretório de trabalho
+WORKDIR /app
+
+# Copia e instala o requirements.txt
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copia todo o resto do seu projeto (templates, static, código)
+COPY . .
+
+# Expõe a porta 7860 (A única porta que o Hugging Face permite)
+EXPOSE 7860
+
+# Inicia o aplicativo usando o Gunicorn
+CMD ["gunicorn", "-b", "0.0.0.0:7860", "flask_quadro_aulas_app:app", "--timeout", "120"]

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<div class="flex items-center justify-center min-h-[70vh]">
+    
+    <div class="w-full max-w-md bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden transition-colors duration-300">
+        
+        <div class="bg-gray-900 dark:bg-black text-white text-center py-4 px-6 transition-colors duration-300">
+            <h2 class="text-xl font-bold">
+                <i class="fas fa-shield-alt mr-2"></i> Segurança SIAGE
+            </h2>
+        </div>
+        
+        <div class="p-6 space-y-6">
+            
+            <h3 class="text-xl font-semibold text-center text-gray-800 dark:text-white">Bem-vindo, Gestor(a)!</h3>
+            
+            <div class="p-4 bg-yellow-100 text-yellow-800 border border-yellow-300 dark:bg-yellow-900/40 dark:text-yellow-300 dark:border-yellow-700/50 rounded-lg text-sm transition-colors duration-300">
+                <strong>Atenção:</strong> Você está usando a senha padrão (123456). <br class="mb-2">
+                Para continuar e acessar os dados da escola <strong class="text-yellow-900 dark:text-yellow-100">{{ escola.nome }}</strong>, você deve definir uma senha pessoal e segura.
+            </div>
+
+            <form method="POST" class="space-y-5">
+                <div>
+                    <label class="block mb-2 text-sm font-bold text-gray-700 dark:text-gray-300">Nova Senha</label>
+                    <input type="password" name="nova_senha" class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-colors duration-300" placeholder="Crie uma nova senha" required minlength="4">
+                </div>
+                
+                <div>
+                    <label class="block mb-2 text-sm font-bold text-gray-700 dark:text-gray-300">Confirmar Nova Senha</label>
+                    <input type="password" name="confirmar_senha" class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-colors duration-300" placeholder="Repita a senha" required minlength="4">
+                </div>
+                
+                <button type="submit" class="w-full flex items-center justify-center py-3 px-4 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-bold rounded-lg shadow-md focus:outline-none transition-colors duration-300">
+                    Salvar Senha e Entrar <i class="fas fa-chevron-right ml-2 mt-0.5 text-sm"></i>
+                </button>
+            </form>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
